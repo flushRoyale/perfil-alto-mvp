@@ -1,0 +1,21 @@
+{
+  "plane": "BO-B",
+  "synthetic": true,
+  "note": "Registered income shocks. Months overlapping a blockade never enter the base income (DESIGN §14.8). params use integers only (ppm), so ceiling inputs stay canonical JSON.",
+  "periods": [
+    {
+      "code": "blockade-2026-05",
+      "name_es": "Bloqueos de mayo y junio de 2026",
+      "kind": "blockade",
+      "region": "La Paz y El Alto",
+      "start_date": "2026-05-04",
+      "end_date": "2026-06-27",
+      "params": {
+        "durationDays": 55,
+        "incomeLossDepthPpm": 550000
+      },
+      "source_label": "Escenario de referencia SINTÉTICO del piloto (calibrar con Banco A)",
+      "approved_ref": null
+    }
+  ]
+}

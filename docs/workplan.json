@@ -1,0 +1,458 @@
+{
+  "foundation": {
+    "owned_paths": [
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "vitest.config.ts",
+      ".gitignore",
+      ".npmrc",
+      "README.md",
+      "src/main.ts",
+      "src/platform/**",
+      "src/contracts/**",
+      "src/modules/registry.ts",
+      "src/modules/<key>/index.ts (initial stub of each of the 8 manifests; ownership transfers to the module at Phase B start)",
+      "src/modules/consent/cli/{receipt-verify,archive-export}.ts, src/modules/outputs/cli/ceiling-replay.ts, tools/lender-cli/main.ts, tools/mock-bancoa/main.ts, tools/statement-generator/main.ts (stubs; ownership transfers at Phase B start)",
+      "db/migrations/**",
+      "static/**",
+      "content/reference/{benchmarks,shock-periods,holidays}*",
+      "tools/{setup,seed,gates,audit-verify,keys-rotate,backup,static-checks,secrets-scan,release-manifest,docs-inventory,alerts-drill}.ts",
+      "test/harness/**",
+      "test/foundation/**",
+      "docs/CONVENTIONS.md",
+      "docs/architecture.md",
+      "docs/security/{key-management,threat-model,asvs-mapping}.md",
+      "docs/privacy/data-inventory.md (generated)"
+    ],
+    "deliverables": [
+      "Config + boot (§3.6): planes, LAUNCH_MODE, retention, boot refusals (§5.11, §15.1 release manifest), manifest validation (routes/owners/templates/jobs/audit actions/providers/services)",
+      "Primitives: clock (system+fake), ids (UUIDv7, Crockford, tracking/application refs, applicant ids, short codes without 3-digit runs), redacting logger, validation (§19.4), i18n/es.ts",
+      "Crypto + KMS (§5): LocalKms with vault permission checks; AES-256-GCM seal/open with AAD; envelope/object DEKs + crypto-shredding; blind indexes; Argon2id PIN (pepper + associatedData, outside tx, charge-first); Ed25519; JCS; RFC 9421; detached JWS; HKDF day keys",
+      "DB layer: PGlite adapter + node-postgres stub, withRole (claims, SET LOCAL ROLE, nested guard, 2 s watchdog), sql tag, migration runner (checksums, module escape-hatch lint), policyMatrix.ts + genPolicies.ts, unsafeAdmin allowlist",
+      "Complete schema (§4): control migrations 0001-0010 and BO-B migrations 0001-0020, 0028-0030 with every table, CHECK, trigger, SECURITY DEFINER function, view, grant, RLS policy and inventory comment listed in §24.1",
+      "Ledgers + audit (§7.3-7.4, §18): AuditService (append, appendDetached, recordDataAccess), action registry, AccessLogService, jobs ledger.checkpoint and audit.archive, verification library + tools/audit-verify.ts (--demo-tamper)",
+      "Storage + async: LocalObjectStore (WORM emulation, §3.4), scheduler (job_runs, cron La Paz), EventBus + dispatcher, jobs events.dispatch, cleanup.ephemeral, backup.snapshot, backup.restore_test, keys.rotation_check",
+      "Notifications (§17): template registry, NN-10 guard, GSM-7 renderer, scam footer, dispatcher with WhatsApp->SMS fallback, mock providers, short links, dev outbox, templates OTP_CODE/NEW_DEVICE_ALERT/ACCOUNT_LOCKED, /hooks/mensajes",
+      "Webhooks (§8.4-8.5): dispatcher over mTLS, RFC 9421 signing, per-consent order, retries, A14",
+      "HTTP (§19): createApp per listener with the §19.1 chain, RouteBuilder + route inventory, exact headers, CSRF, rate limits, error handler, outbound timeouts/breakers (§3.7), BotGuard, GeoIp, listeners (web, partner, console on 127.0.0.1, api mTLS, devtools dev-only)",
+      "API gateway (§6.3, §8): client-cert mapping, IP allowlist, signature + nonce verification, /oauth/token, consentGuard (E1), route registry (E2), idempotency, problem+json, metadata + JWKS, ApiContext",
+      "Borrower auth primitives (§6.1): flows, sessions, devices (+ cooling-off CHECK), PIN service + lockout ladder, OTP, step-up + /s/confirmar page, pin proofs, staff-device marker, passkeys, logout",
+      "Org auth (§6.2): invites, WebAuthn passkeys, sessions, fresh assertion, permissions (ROLE_PERMISSIONS), /entrar, /invitacion/:token, /salir, OrgAuthService (offboarding: one control-plane transaction, then the BO-B staff-device markers)",
+      "Shared engines: uploads (resumable + sniffing), reviews (ReviewService, two-person orchestration, FraudFlagService), alerts (AlertService, sinks, rule runner, drill), gates (GatesService + auto-checks), settings (two-person change requests), legal texts, reference data, lender-access (withApplicationConsent, provider orchestrator), dataRights registry, platform.system() allowlist",
+      "UI kit + PWA: layouts, TierBadge, Masked, AudioButton, Csrf, Script, Money, DateTime, PinPad, Stepper, StatusPage, ErrorPage, Card, Field, Sprite, Nav; static/** (app.css <= 12 KB, icons.svg, poll/speak/webauthn/upload/swreg.js, sw.js, manifest); /offline, /r/:code, /.well-known/*",
+      "Contracts (§20, complete) + the 10 service fakes + shared contract suites in test/harness/contracts/",
+      "Tools: setup (dev vault, dev CA + certs, migrations, reference content, seed, invite links), seed orchestrator (platform-level data, then module seed hooks), gates, audit-verify, keys-rotate, backup, static-checks, secrets-scan, release-manifest (+SBOM), docs-inventory, alerts-drill",
+      "Test harness (§21.1): createTestPlatform, snapshotted in-memory PGlite per file, fake clock, fake notifier/outbox, software WebAuthn authenticator, test mTLS certs, API client with RFC 9421 signer, pageWeight helper, expectNoPII",
+      "Foundation docs: CONVENTIONS.md, architecture.md, security/key-management.md, security/threat-model.md, security/asvs-mapping.md, privacy/data-inventory.md (generated)",
+      "Grants are generated from policyMatrix.ts exactly as §4.6 lists them (BO-B matrix incl. parent predicates, deletion-executor D grants, and the complete control-plane ctl_org table); SYSTEM_TX_ALLOWLIST (§20.6) is enforced by the module-bound platform.system() and by static-checks"
+    ],
+    "acceptance": [
+      "npm run typecheck reports 0 errors",
+      "npm test passes all test/foundation/** suites: planes, tls, crypto vectors, jcs, kms permissions, policy-matrix (privileges both directions, RLS forced everywhere, no U/D/TRUNCATE on append-only, behavioral probes), rls probes, ledger chain + audit verify (incl. demo-tamper), notify guard + templates, uploads + sniffing, service worker, headers (exact CSP), csrf, rate limits, boot refusals, static checks, secrets scan, step-up, PIN lockout ladder, device binding + cooling-off CHECK, org WebAuthn + sessions, api gateway (mTLS, signatures, nonces, idempotency, token endpoint, E1/E2), webhook signing, alerts dedupe, every fake passes its contract suite",
+      "npm run setup && npm run dev boots every listener with the 8 stub modules; the boot warning lists unserved route constants",
+      "npm run gates prints the NO-GO table with all G01-G11 and NN01-NN12 rows",
+      "npm run audit:verify passes on a fresh setup and fails after --demo-tamper"
+    ]
+  },
+  "modules": [
+    {
+      "key": "onboarding",
+      "title": "Signup, login, recovery, identity verification (KYC) and gremio promoter view",
+      "owned_paths": [
+        "src/modules/onboarding/**"
+      ],
+      "depends_on": [
+        "consent"
+      ],
+      "spec_refs": [
+        "§1.4 A",
+        "§1.4 B",
+        "§1.4 G (gremio promoter)",
+        "§1.4 M",
+        "F1",
+        "NN-4",
+        "NN-7",
+        "§2.1"
+      ],
+      "deliverables": [
+        "Pages: ROUTES.web.signup*, login* (incl. loginPause 'Pausar todo'), recover*, kyc*, basicInfo; partner.recovery; partner.promoter*; console.recovery; console.reviewImage",
+        "static/capture.js (camera, on-device quality checks, no storage on the phone)",
+        "Mock KYC vendor (mockVendor.ts + mock/identities.ts) with the §12.2 scenarios; identity-check pipeline with §12.2 thresholds (never an automatic rejection)",
+        "Passive/active liveness risk rules (§12.3) and duplicate detection by CI, face, phone and device (§12.4)",
+        "Review handlers: identity, duplicate, recovery (two-person rejections)",
+        "IdentityService; scoped-data provider 'identity'",
+        "Jobs onboarding.kyc_purge_raw (90-day biometric deletion + vendor deleteMedia) and onboarding.kyc_vendor_retry; event handler onboarding.promoter_status",
+        "Templates KYC_RESULT, RECOVERY_DONE; audit actions kyc.*, auth.borrower.recovery.*",
+        "Home card (slot 1 onboarding progress); support panel (account, devices, identity status, masked)",
+        "dataRights contributor (identity, checks, images); seed (KYC states of all personas, promoter tickets, Elena/Tomás)"
+      ],
+      "system_tx_allowlist": [
+        "onboarding.identity_check_create",
+        "onboarding.vendor_result_record",
+        "onboarding.identity_auto_verify",
+        "onboarding.duplicate_case_open",
+        "onboarding.promoter_ticket_issue",
+        "onboarding.promoter_ticket_status",
+        "onboarding.pause_all"
+      ],
+      "acceptance_tests": [
+        "src/modules/onboarding/test/kyc-scenarios.test.ts",
+        "src/modules/onboarding/test/liveness-mode.test.ts",
+        "src/modules/onboarding/test/duplicates.test.ts",
+        "src/modules/onboarding/test/review-two-person.test.ts",
+        "src/modules/onboarding/test/biometric-purge.test.ts",
+        "src/modules/onboarding/test/own-phone.test.ts",
+        "src/modules/onboarding/test/promoter-view.test.ts",
+        "src/modules/onboarding/test/f1-budget.test.ts",
+        "src/modules/onboarding/test/signup.test.ts",
+        "src/modules/onboarding/test/login.test.ts",
+        "src/modules/onboarding/test/recovery.test.ts",
+        "src/modules/onboarding/test/pause-all.test.ts",
+        "src/modules/onboarding/test/contract.test.ts (IdentityService contract suite)"
+      ]
+    },
+    {
+      "key": "documents",
+      "title": "Document pipeline: upload, malware scan, forensics, sanitized copies, statement parsing",
+      "owned_paths": [
+        "src/modules/documents/**",
+        "tools/statement-generator/**"
+      ],
+      "depends_on": [],
+      "spec_refs": [
+        "§1.4 F (incoming)",
+        "F2 (security)",
+        "NN-9",
+        "§2.3"
+      ],
+      "deliverables": [
+        "Pages: ROUTES.web.incomeUpload, incomeDocument; console.reviewDocument (sanitized display copy)",
+        "DocumentService (consumeUpload, getStatus, listForBorrower, readParse, evidenceInfo)",
+        "Job documents.process with steps scan, parse, forensics F01-F11, crosschecks F12-F14, sanitize, finalize (§11.1)",
+        "worker_threads pool with resource limits, timeouts and output schema validation (§11.8); heuristic MalwareScanner (EICAR, executables, PDF active content)",
+        "Active-content stripping for PDF display copies and metadata stripping for images (§11.4)",
+        "Forensic checks F01-F14 (§11.6) and the review handler 'document' (accept / reject_unreadable / reject_forgery)",
+        "Statement parser templates banco-andino-demo and billetera-altiplano-demo; ParsedStatement in statement_parses.result_enc; counterparty HMAC only",
+        "Synthetic statement generator with 12 tamper kinds (npm run gen:statement)",
+        "Template DOC_READY; audit actions document.*, security.malware.detected; dataRights (shred documents, delete display copies); seed (Rosa's 8 statements through the real pipeline)"
+      ],
+      "system_tx_allowlist": [],
+      "acceptance_tests": [
+        "src/modules/documents/test/sniff.test.ts",
+        "src/modules/documents/test/scan.test.ts",
+        "src/modules/documents/test/sanitize.test.ts",
+        "src/modules/documents/test/forensics.test.ts",
+        "src/modules/documents/test/worker-limits.test.ts",
+        "src/modules/documents/test/worm.test.ts",
+        "src/modules/documents/test/tier-rule.test.ts",
+        "src/modules/documents/test/linkage.test.ts",
+        "src/modules/documents/test/parser.test.ts",
+        "src/modules/documents/test/contract.test.ts (DocumentService contract suite)"
+      ]
+    },
+    {
+      "key": "profile",
+      "title": "Profile: income (Banco A pull + statements), obligations, essentials, tiers, corrections, fraud signals",
+      "owned_paths": [
+        "src/modules/profile/**"
+      ],
+      "depends_on": [
+        "documents"
+      ],
+      "spec_refs": [
+        "F2",
+        "§2.3",
+        "§1.4 K",
+        "§1.4 L",
+        "§7.15 (pull execution)",
+        "§2.7"
+      ],
+      "deliverables": [
+        "Pages: ROUTES.web.profile, income, incomeBancoA, incomeSummary, debts*, essentials (benchmark hints), business, savings, correct",
+        "BancoACore mock (Juana, Mario, Pedro; verifies the authorization receipt); pull + monthly refresh; handlers profile.start_pull, profile.stop_refresh, profile.ingest_statement, profile.upgrade_evidence",
+        "income-summary-v1 (median, best, worst, cv, shock exclusion, inputs hash)",
+        "ProfileService (getIncomeSummary, getCeilingInputs, getCompleteness, applyTierDowngrade, liftTierDowngrade)",
+        "Scoped-data providers income, obligations, essentials, business with the exact §8.3 shapes and tier rules",
+        "Review handler 'correction'; jobs profile.summary_recompute, profile.bancoa_refresh, profile.round_trip_scan",
+        "Round-trip QR detection (§16.4), self-report conflict flags (§16.5), tier-downgrade penalty (§16.6) on fraud.flag_resolved",
+        "Sommos PasanakuDataSource noop; template PULL_DONE; home card (slot 3); support panel (completeness and tiers, no amounts)",
+        "dataRights (profile tables, transactions); seed (pulls, obligations, essentials, savings of the personas)"
+      ],
+      "system_tx_allowlist": [
+        "profile.correction_open"
+      ],
+      "acceptance_tests": [
+        "src/modules/profile/test/summary-vectors.test.ts",
+        "src/modules/profile/test/tiers.test.ts",
+        "src/modules/profile/test/providers.test.ts",
+        "src/modules/profile/test/wizard.test.ts",
+        "src/modules/profile/test/round-trip.test.ts",
+        "src/modules/profile/test/conflicts.test.ts",
+        "src/modules/profile/test/downgrade.test.ts",
+        "src/modules/profile/test/pull.test.ts",
+        "src/modules/profile/test/contract.test.ts (ProfileService contract suite)"
+      ]
+    },
+    {
+      "key": "consent",
+      "title": "Consent ledger, sharing, revocation, receipts, assisted handshake, ASFI archive",
+      "owned_paths": [
+        "src/modules/consent/**",
+        "content/legal/{consent-*,auth-bancoa-pull}/**",
+        "docs/consent/consent-ledger.md"
+      ],
+      "depends_on": [
+        "selfservice"
+      ],
+      "spec_refs": [
+        "§1.4 D",
+        "F4",
+        "F5 (permissions)",
+        "NN-1 (ledger side)",
+        "NN-8",
+        "§2.8 (webhook events)",
+        "§1.3 (coerced consent)"
+      ],
+      "deliverables": [
+        "Pages: ROUTES.web.share*, pullAuthorize, request, consents, consent, consentRevoke, receipt; console.consentArchive",
+        "Consent drafts with draft_hash; ledger records (§7.2) through consent_append_*; signed receipts; webhook enqueue with consent_seq",
+        "Revocation in <= 3 taps with PIN only (session-only for 'Reportar abuso'); children lifecycle (§7.5); purpose binding",
+        "Jobs consent.expire, consent.integrity_audit (A12, A13), consent.profile_updated_debounce, consent.requests_expire; event handler consent.notify_request (targeted requests -> CONSENT_REQUEST)",
+        "Coercion signals CS1-CS6 with alerts A07, A17, A18, A29, A30; comprehension checks (anonymous)",
+        "ConsentService and ShareCodeService (one code, two rows; re-display via code_enc)",
+        "ASFI written-authorization archive (route + npm run consent:archive create a two-person consent.archive_export change; its onApplied handler kicks job consent.archive_export, app_system) and npm run receipt:verify",
+        "Legal texts consent-* and auth-bancoa-pull (BORRADOR) + audio slots (es, ay) in src/modules/consent/static/audio/",
+        "Templates CONSENT_REQUEST/GRANTED/REVOKED/EXPIRED/COMPLETED, DATA_ACCESSED; home cards (slots 1 and 2); support panel (permissions, no values); audit actions consent.*",
+        "dataRights (drafts, requests; ledger retained); seed (Juana's consent + repayment-reporting child, assisted request history)"
+      ],
+      "system_tx_allowlist": [],
+      "acceptance_tests": [
+        "src/modules/consent/test/ledger.test.ts",
+        "src/modules/consent/test/grant.test.ts",
+        "src/modules/consent/test/revoke.test.ts",
+        "src/modules/consent/test/expiry.test.ts",
+        "src/modules/consent/test/children.test.ts",
+        "src/modules/consent/test/receipts.test.ts",
+        "src/modules/consent/test/webhooks.test.ts",
+        "src/modules/consent/test/coercion.test.ts",
+        "src/modules/consent/test/assisted.test.ts",
+        "src/modules/consent/test/purpose.test.ts",
+        "src/modules/consent/test/archive.test.ts",
+        "src/modules/consent/test/contract.test.ts (ConsentService + ShareCodeService contract suites)"
+      ]
+    },
+    {
+      "key": "outputs",
+      "title": "Signed income certificate, /verificar page, affordability ceiling v0",
+      "owned_paths": [
+        "src/modules/outputs/**",
+        "content/reference/ceiling-params.*",
+        "docs/ceiling/ceiling-v0.md"
+      ],
+      "depends_on": [
+        "profile",
+        "onboarding",
+        "consent"
+      ],
+      "spec_refs": [
+        "F3",
+        "§1.4 F (outgoing)",
+        "§2.5",
+        "§1.4 L (DS 5630, reasons)",
+        "§3.4 (ceiling parameters)"
+      ],
+      "deliverables": [
+        "Pages: ROUTES.web.verify, verifyCertificate, ceiling, certificates, certificate, certificateShare, certificateDownload (step-up), certificateRevoke",
+        "Certificate issuance (§13.4): snapshot (verified + document-attached only), PDF layout, dev PKCS#12 SignatureProvider ('NO CERTIFICADA'), QR, share code, WORM storage",
+        "/verificar with minimal data, share code required, uniform not_verified response, PDF hash check, verification logging visible to the borrower; job outputs.certificate_expire",
+        "CertificateService (readActive, readPdf)",
+        "Integer ceiling model ceiling-v0.1.0 (§14.4) + intmath.ts; CeilingService (ensureCurrent, read, amounts); job outputs.ceiling_recompute",
+        "Reason codes with Spanish text, counterfactual ranking and rebuild map (§14.6); golden vectors; npm run ceiling:replay; params governance handler",
+        "Scoped-data providers ceiling and certificate; template CERTIFICATE_VERIFIED; home cards (slot 4); support panel (certificate status)",
+        "dataRights (certificates shredded); seed (Juana's certificate v2 + share code K7M2-9QXD; persona ceilings 940 / 470 / 0)"
+      ],
+      "system_tx_allowlist": [
+        "outputs.certificate_store",
+        "outputs.ceiling_ensure_current"
+      ],
+      "acceptance_tests": [
+        "src/modules/outputs/test/certificates/eligibility.test.ts",
+        "src/modules/outputs/test/certificates/snapshot.test.ts",
+        "src/modules/outputs/test/certificates/signature.test.ts",
+        "src/modules/outputs/test/certificates/verify.test.ts",
+        "src/modules/outputs/test/certificates/verify-logging.test.ts",
+        "src/modules/outputs/test/certificates/share-code.test.ts",
+        "src/modules/outputs/test/certificates/pdf-weight.test.ts",
+        "src/modules/outputs/test/ceiling/vectors.test.ts",
+        "src/modules/outputs/test/ceiling/purity.test.ts",
+        "src/modules/outputs/test/ceiling/tiers.test.ts",
+        "src/modules/outputs/test/ceiling/reasons.test.ts",
+        "src/modules/outputs/test/ceiling/not-a-score.test.ts",
+        "src/modules/outputs/test/ceiling/ds5630-neutral.test.ts",
+        "src/modules/outputs/test/ceiling/params-governance.test.ts",
+        "src/modules/outputs/test/contract.test.ts (CertificateService + CeilingService contract suites)"
+      ]
+    },
+    {
+      "key": "lender",
+      "title": "Lender API v0, lender portal, decisions, repayment reporting, referrals, Banco A tools",
+      "owned_paths": [
+        "src/modules/lender/**",
+        "tools/lender-cli/**",
+        "tools/mock-bancoa/**",
+        "docs/lender/**"
+      ],
+      "depends_on": [
+        "consent",
+        "outputs",
+        "onboarding",
+        "profile"
+      ],
+      "spec_refs": [
+        "§1.4 E",
+        "F6",
+        "F7",
+        "F8 (referral)",
+        "§2.8",
+        "§1.3 (lender misuse)"
+      ],
+      "deliverables": [
+        "apiRoutes for every /v0 endpoint (§8.3) with E2 declarations (purpose, scopes, dataAccess, idempotent)",
+        "Event handler lender.open_application (loan_applications + applicant id on consent.granted; flips the claimed request)",
+        "Portal pages: every lender-owned ROUTES.partner.* (inbox, share-code lookup, assisted/remote requests + waiting screen, one-page applicant view, decision, referral, assisted-signup QR, repayments CSV, dashboard, export, lender admin)",
+        "Decisions with suggested reason codes, consent completion, loans; <= 1 GET + 1 POST",
+        "Repayment acceptance rule (§8.14) via API and signed CSV (detached JWS, WORM repayment-files); job lender.reporting_coverage (A28)",
+        "Pilot dashboard (aggregates, cells < 5 suppressed, DS 5630 neutral); exports off by default, two-person enablement, watermark (A02)",
+        "LenderService (getReferralContext, listMyApplications); alert rules A01 and A23",
+        "Lender CLI (all §22.4 commands incl. negative suite), mock Banco A webhook receiver (§22.5), OpenAPI 3.1 + integration guide",
+        "Seed (Juana's application, Mario's rejection + referral, pilot baselines)"
+      ],
+      "system_tx_allowlist": [],
+      "acceptance_tests": [
+        "src/modules/lender/test/openapi.test.ts",
+        "src/modules/lender/test/api-security.test.ts",
+        "src/modules/lender/test/decision.test.ts",
+        "src/modules/lender/test/repayments.test.ts",
+        "src/modules/lender/test/csv.test.ts",
+        "src/modules/lender/test/exports.test.ts",
+        "src/modules/lender/test/referral.test.ts",
+        "src/modules/lender/test/portal-roles.test.ts",
+        "src/modules/lender/test/dashboard.test.ts",
+        "src/modules/lender/test/contract.test.ts (LenderService contract suite)"
+      ]
+    },
+    {
+      "key": "console",
+      "title": "Staff console: reviews, support, complaints, break-glass, access reviews, alerts, incidents, gates, governance docs",
+      "owned_paths": [
+        "src/modules/console/**",
+        "docs/security/{incident-response-plan,access-control-policy,pentest-scope}.md",
+        "docs/ops/{bcdr-blockade-runbook,orderly-exit-plan}.md",
+        "docs/compliance/**",
+        "docs/vendors/**",
+        "docs/governance/**",
+        "docs/launch-gates.md"
+      ],
+      "depends_on": [],
+      "spec_refs": [
+        "§1.4 G",
+        "§1.4 H (alerts)",
+        "§1.4 N",
+        "§1.4 O",
+        "§1.4 P",
+        "F9",
+        "F10 (back office)",
+        "NN-5",
+        "NN-11",
+        "NN-12",
+        "§1.5",
+        "§3.2",
+        "§3.3"
+      ],
+      "deliverables": [
+        "Every console-owned ROUTES.console.* page (§15.2)",
+        "Review shell (take next, assigned-only visibility, release, two-person decisions) + the 'fraud' review handler",
+        "Support: codes -> cases, masked support panels, unmask with reason (logged first), no export",
+        "Complaints back office with tracking numbers and business-day deadlines; job console.complaint_deadlines (A26, also the incident 72 h clocks)",
+        "Break-glass emergency access (request, approval by another security officer, activation <= 2 h, mirror rows, post-review); job console.emergency_expire",
+        "Security-officer views (alerts, audit search, chain verification, incidents, findings); quarterly access review + job console.access_review_due",
+        "Users, same-day offboarding, lenders and API clients, gremios and signup days, settings change approvals, legal requests, launch gates UI, vendors, metrics, system page, contingency mode",
+        "Job console.alert_rules with rules A03-A06, A08-A11, A13, A15, A16, A19, A21, A22, A24-A27",
+        "SupportService; templates COMPLAINT_UPDATE, LEGAL_REQUEST_NOTICE, INCIDENT_NOTICE",
+        "Docs: incident-response-plan (with Spanish notification templates), access-control-policy, pentest-scope, bcdr-blockade-runbook, orderly-exit-plan, compliance (ASFI mapping, sandbox dossier outline, legal-request policy), vendors, governance, launch-gates checklist",
+        "Job console.metrics_rollup: every spec §3.3 metric as aggregate-only ops_metric_entries rows (definitions in §15.11; staff roles cannot read borrower tables in bulk)"
+      ],
+      "system_tx_allowlist": [
+        "console.emergency_mirror",
+        "console.signup_days",
+        "console.reference_sync"
+      ],
+      "acceptance_tests": [
+        "src/modules/console/test/permissions.test.ts",
+        "src/modules/console/test/sod.test.ts",
+        "src/modules/console/test/unmask.test.ts",
+        "src/modules/console/test/breakglass.test.ts",
+        "src/modules/console/test/reviews.test.ts",
+        "src/modules/console/test/access-review.test.ts",
+        "src/modules/console/test/offboarding.test.ts",
+        "src/modules/console/test/complaints.test.ts",
+        "src/modules/console/test/alert-rules.test.ts",
+        "src/modules/console/test/gates-ui.test.ts",
+        "src/modules/console/test/incidents.test.ts",
+        "src/modules/console/test/contract.test.ts (SupportService contract suite)"
+      ]
+    },
+    {
+      "key": "selfservice",
+      "title": "Borrower home, Mis datos (rights), rebuild track, complaints intake, public website",
+      "owned_paths": [
+        "src/modules/selfservice/**",
+        "content/legal/{terms,privacy,data-rights}/**",
+        "docs/privacy/dpia-draft.md",
+        "docs/field/**"
+      ],
+      "depends_on": [
+        "consent",
+        "lender",
+        "outputs",
+        "profile",
+        "console"
+      ],
+      "spec_refs": [
+        "F5",
+        "F8",
+        "F10 (intake)",
+        "§2.6",
+        "§1.4 L (borrower rights)",
+        "§1.6 (complaint channel, free access to own records)"
+      ],
+      "deliverables": [
+        "Public pages: Inicio, Cómo funciona, Seguridad, Entidades, Ayuda (scam warning), Reclamos + tracking, Legal + version history",
+        "/s/inicio home composed from every module's home cards; /s/avisos",
+        "Mis datos hub, access log + near-real-time JSON feed (poll.js, no HTML fragments: Trusted Types CSP), download (perfilalto.export.v1 JSON + PDF from all dataRights contributors, step-up, single-use tokens)",
+        "Account deletion: request, 72 h grace, cancel with PIN, executor job selfservice.deletion_execute (§10.13.3)",
+        "Devices, phone change and PIN change pages on the platform primitives",
+        "Rebuild track (plan from ReferralContext + reason maps, job selfservice.rebuild_checkins, reapply)",
+        "Complaints intake (public, logged-in, WhatsApp hook confirmed after login) + ComplaintService; support-code page",
+        "Legal texts terms, privacy, data-rights (BORRADOR)",
+        "Templates PHONE_CHANGED_OLD, REFERRAL_OFFER, REBUILD_CHECKIN, COMPLAINT_RECEIVED, COMPLAINT_CONFIRM, DELETION_SCHEDULED, DELETION_DONE",
+        "dataRights (plans, complaint texts); seed (Mario's plan, one complaint); docs (DPIA draft, field docs)"
+      ],
+      "system_tx_allowlist": [
+        "selfservice.whatsapp_inbound",
+        "selfservice.deletion_revoke_all",
+        "selfservice.rebuild_self_enroll"
+      ],
+      "acceptance_tests": [
+        "src/modules/selfservice/test/export.test.ts",
+        "src/modules/selfservice/test/deletion.test.ts",
+        "src/modules/selfservice/test/access-log.test.ts",
+        "src/modules/selfservice/test/rebuild.test.ts",
+        "src/modules/selfservice/test/complaints-intake.test.ts",
+        "src/modules/selfservice/test/public-pages.test.ts",
+        "src/modules/selfservice/test/contract.test.ts (ComplaintService contract suite)"
+      ]
+    }
+  ]
+}

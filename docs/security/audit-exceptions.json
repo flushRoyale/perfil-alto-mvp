@@ -1,0 +1,23 @@
+{
+  "_comment": "npm audit exceptions read by tools/audit-check.ts (npm run check). An exception covers one advisory id (GHSA) for one package until `expires` (ISO date, exclusive). High/critical advisories not listed here, or listed with an expired date, fail the check.",
+  "exceptions": [
+    {
+      "id": "GHSA-86w9-cpqp-85rv",
+      "package": "node-forge",
+      "range": "<=1.4.0 (also via @signpdf/signer-p12)",
+      "reason": "No fixed version of node-forge exists. In this codebase forge only generates dev/test certificates (src/platform/security/pki.ts) and signs PDFs (@signpdf/signer-p12); it never verifies signatures or certificate chains. TLS client certificates are verified by OpenSSL (node:tls), not by forge.",
+      "mitigation": "tools/static-checks.ts rule `forge_verify` forbids node-forge signature/certificate verification (.verify(, verifyCertificateChain, pkcs7.messageFrom*, createCaStore) in every file outside test/ that imports node-forge; it runs in npm test.",
+      "expires": "2026-11-13",
+      "approved_by": "orchestrator; pending security-owner sign-off"
+    },
+    {
+      "id": "GHSA-68fv-2mgg-jv7q",
+      "package": "source-map-js",
+      "range": "1.2.1 (dev-only: vitest > vite > postcss)",
+      "reason": "Development dependency only; not present at runtime (tsx runs the app, no bundling). The fixed 1.2.2 was published 2026-09-30 and passes the 2-week dependency-age rule on 2026-10-14.",
+      "mitigation": "Next phase adds an npm `overrides` pin source-map-js@1.2.2 (allowed from 2026-10-14) and removes this exception.",
+      "expires": "2026-10-15",
+      "approved_by": "orchestrator; pending security-owner sign-off"
+    }
+  ]
+}

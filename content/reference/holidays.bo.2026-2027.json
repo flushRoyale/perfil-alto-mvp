@@ -1,0 +1,132 @@
+{
+  "country": "BO",
+  "department": "La Paz",
+  "years": [
+    2026,
+    2027
+  ],
+  "source_label": "Feriados de Bolivia y del departamento de La Paz (referencia; confirmar cada año con el decreto oficial)",
+  "note": "Business days for complaint deadlines (DESIGN §10.13.2, §15.8): Monday-Friday except these dates. Saturdays and Sundays are never business days.",
+  "holidays": [
+    {
+      "date": "2026-01-01",
+      "name_es": "Año Nuevo",
+      "scope": "national"
+    },
+    {
+      "date": "2026-01-22",
+      "name_es": "Día del Estado Plurinacional",
+      "scope": "national"
+    },
+    {
+      "date": "2026-02-16",
+      "name_es": "Carnaval",
+      "scope": "national"
+    },
+    {
+      "date": "2026-02-17",
+      "name_es": "Carnaval",
+      "scope": "national"
+    },
+    {
+      "date": "2026-04-03",
+      "name_es": "Viernes Santo",
+      "scope": "national"
+    },
+    {
+      "date": "2026-05-01",
+      "name_es": "Día del Trabajo",
+      "scope": "national"
+    },
+    {
+      "date": "2026-06-04",
+      "name_es": "Corpus Christi",
+      "scope": "national"
+    },
+    {
+      "date": "2026-06-22",
+      "name_es": "Año Nuevo Andino Amazónico (trasladado del domingo 21)",
+      "scope": "national"
+    },
+    {
+      "date": "2026-07-16",
+      "name_es": "Aniversario de La Paz",
+      "scope": "department"
+    },
+    {
+      "date": "2026-08-06",
+      "name_es": "Día de la Independencia",
+      "scope": "national"
+    },
+    {
+      "date": "2026-11-02",
+      "name_es": "Todos Santos",
+      "scope": "national"
+    },
+    {
+      "date": "2026-12-25",
+      "name_es": "Navidad",
+      "scope": "national"
+    },
+    {
+      "date": "2027-01-01",
+      "name_es": "Año Nuevo",
+      "scope": "national"
+    },
+    {
+      "date": "2027-01-22",
+      "name_es": "Día del Estado Plurinacional",
+      "scope": "national"
+    },
+    {
+      "date": "2027-02-08",
+      "name_es": "Carnaval",
+      "scope": "national"
+    },
+    {
+      "date": "2027-02-09",
+      "name_es": "Carnaval",
+      "scope": "national"
+    },
+    {
+      "date": "2027-03-26",
+      "name_es": "Viernes Santo",
+      "scope": "national"
+    },
+    {
+      "date": "2027-05-01",
+      "name_es": "Día del Trabajo",
+      "scope": "national"
+    },
+    {
+      "date": "2027-05-27",
+      "name_es": "Corpus Christi",
+      "scope": "national"
+    },
+    {
+      "date": "2027-06-21",
+      "name_es": "Año Nuevo Andino Amazónico",
+      "scope": "national"
+    },
+    {
+      "date": "2027-07-16",
+      "name_es": "Aniversario de La Paz",
+      "scope": "department"
+    },
+    {
+      "date": "2027-08-06",
+      "name_es": "Día de la Independencia",
+      "scope": "national"
+    },
+    {
+      "date": "2027-11-02",
+      "name_es": "Todos Santos",
+      "scope": "national"
+    },
+    {
+      "date": "2027-12-25",
+      "name_es": "Navidad",
+      "scope": "national"
+    }
+  ]
+}

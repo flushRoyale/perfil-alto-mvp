@@ -1,0 +1,138 @@
+{
+  "version": "bo-b-2026-10",
+  "plane": "BO-B",
+  "effective_from": "2026-10-01",
+  "synthetic": true,
+  "source_label": "Referencia SINTÉTICA para el piloto (El Alto). Reemplazar por datos calibrados (INE / Banco A) antes de usar datos reales.",
+  "note": "Monthly household costs in centavos (BOB) by household size band (hh_min..hh_max). p10 floors follow DESIGN §14.3; school_per_student is per student.",
+  "rows": [
+    {
+      "category": "food",
+      "hh_min": 1,
+      "hh_max": 2,
+      "p10_centavos": 60000,
+      "p50_centavos": 90000,
+      "p90_centavos": 130000
+    },
+    {
+      "category": "food",
+      "hh_min": 3,
+      "hh_max": 4,
+      "p10_centavos": 100000,
+      "p50_centavos": 145000,
+      "p90_centavos": 210000
+    },
+    {
+      "category": "food",
+      "hh_min": 5,
+      "hh_max": 20,
+      "p10_centavos": 130000,
+      "p50_centavos": 185000,
+      "p90_centavos": 270000
+    },
+    {
+      "category": "transport",
+      "hh_min": 1,
+      "hh_max": 2,
+      "p10_centavos": 10000,
+      "p50_centavos": 18000,
+      "p90_centavos": 30000
+    },
+    {
+      "category": "transport",
+      "hh_min": 3,
+      "hh_max": 4,
+      "p10_centavos": 15000,
+      "p50_centavos": 25000,
+      "p90_centavos": 42000
+    },
+    {
+      "category": "transport",
+      "hh_min": 5,
+      "hh_max": 20,
+      "p10_centavos": 20000,
+      "p50_centavos": 33000,
+      "p90_centavos": 55000
+    },
+    {
+      "category": "utilities",
+      "hh_min": 1,
+      "hh_max": 2,
+      "p10_centavos": 7000,
+      "p50_centavos": 12000,
+      "p90_centavos": 22000
+    },
+    {
+      "category": "utilities",
+      "hh_min": 3,
+      "hh_max": 4,
+      "p10_centavos": 10000,
+      "p50_centavos": 16000,
+      "p90_centavos": 28000
+    },
+    {
+      "category": "utilities",
+      "hh_min": 5,
+      "hh_max": 20,
+      "p10_centavos": 12000,
+      "p50_centavos": 20000,
+      "p90_centavos": 35000
+    },
+    {
+      "category": "rent",
+      "hh_min": 1,
+      "hh_max": 2,
+      "p10_centavos": 30000,
+      "p50_centavos": 55000,
+      "p90_centavos": 90000
+    },
+    {
+      "category": "rent",
+      "hh_min": 3,
+      "hh_max": 4,
+      "p10_centavos": 40000,
+      "p50_centavos": 70000,
+      "p90_centavos": 120000
+    },
+    {
+      "category": "rent",
+      "hh_min": 5,
+      "hh_max": 20,
+      "p10_centavos": 50000,
+      "p50_centavos": 85000,
+      "p90_centavos": 140000
+    },
+    {
+      "category": "health",
+      "hh_min": 1,
+      "hh_max": 2,
+      "p10_centavos": 4000,
+      "p50_centavos": 10000,
+      "p90_centavos": 25000
+    },
+    {
+      "category": "health",
+      "hh_min": 3,
+      "hh_max": 4,
+      "p10_centavos": 6000,
+      "p50_centavos": 15000,
+      "p90_centavos": 35000
+    },
+    {
+      "category": "health",
+      "hh_min": 5,
+      "hh_max": 20,
+      "p10_centavos": 8000,
+      "p50_centavos": 20000,
+      "p90_centavos": 45000
+    },
+    {
+      "category": "school_per_student",
+      "hh_min": 1,
+      "hh_max": 20,
+      "p10_centavos": 3000,
+      "p50_centavos": 8000,
+      "p90_centavos": 20000
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# dependencies and runtime state (§2.1: var/ holds vault, data, backups, certs, siem, logs, test-cache)
+node_modules/
+var/
+.tools/
+# local editor / OS noise
+.DS_Store
+*.log
+coverage/

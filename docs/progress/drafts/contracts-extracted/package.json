@@ -1,0 +1,1 @@
+{"name":"tscheck","private":true,"type":"module","dependencies":{"@types/node":"24.19.0","hono":"4.13.9","typescript":"7.0.2"}}

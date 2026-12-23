@@ -93,20 +93,20 @@ export function shareRoutes(r: RouteBuilder, ctx: ModuleContext): void {
         <form method="post" action={action}>
           <Csrf c={c} />
           <h2>{T.what}</h2>
-          <ul class="scopes">{d.items.map((i) => {
+          <div class="scopes">{[...d.items].sort((x, y) => Number(y.available) - Number(x.available)).map((i) => {
             const f = fieldOf(i.scope);
             const tier = i.scope.split(':')[1] as ScopeTier;
+            const badge = <><TierBadge tier={tier} /> <small>({i.required ? T.required : T.optional})</small></>;
+            if (!i.available) return <p class="hint scope unavailable">– {SCOPES[i.scope].labelEs}. {T.notAvailable}</p>;
             return (
-              <li class={i.available ? 'scope' : 'scope unavailable'}>
-                {!i.required && i.available && f ? <input type="checkbox" id={f} name={f} value="1" {...(i.selected ? { checked: true } : {})} /> : <span aria-hidden="true">{i.available ? '✓' : '–'}</span>}
-                <label {...(f && i.available && !i.required ? { for: f } : {})}> {SCOPES[i.scope].labelEs}</label>{' '}
-                {i.available ? <TierBadge tier={tier} /> : null}
-                <small> ({i.required ? T.required : T.optional})</small>
-                {i.scope === 'business:self_reported' && i.available ? <p class="hint">{T.businessDetail}</p> : null}
-                {!i.available ? <p class="hint">{T.notAvailable}</p> : null}
-              </li>
+              <div class="scope">
+                {!i.required && f ? (
+                  <label for={f}><input type="checkbox" id={f} name={f} value="1" {...(i.selected ? { checked: true } : {})} /> {SCOPES[i.scope].labelEs} {badge}</label>
+                ) : <p><strong>✓ {SCOPES[i.scope].labelEs}</strong> {badge}</p>}
+                {i.scope === 'business:self_reported' ? <p class="hint">{T.businessDetail}</p> : null}
+              </div>
             );
-          })}</ul>
+          })}</div>
           {d.items.some((i) => !i.required && i.available) && !confirmed ? <p class="hint">{T.whatHint}</p> : null}
           <h2>{T.purpose}</h2><p>{purposeTextEs(d.application_ref)}</p>
           <h2>{T.duration}</h2><p>{T.durationText}</p>

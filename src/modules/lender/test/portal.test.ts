@@ -79,8 +79,8 @@ describe('dev-only sign-in', () => {
     expect(page.status).toBe(200);
     expect(page.text).toContain('atajo de desarrollo');
     const r = await dev.post('/m/lender/entrar', { persona: 'raul' });
-    expect(r.status).toBe(303);
-    expect(r.headers.get('location')).toMatch(/\/p\/inicio$/);
+    expect(r.status).toBe(200);                                       // a page with a refresh + link (CSP form-action blocks a cross-origin 303)
+    expect(r.text).toMatch(/http:\/\/localhost:\d+\/p\/inicio/);
     const cookie = /__Host-pp_sid=([^;]+)/.exec(r.headers.get('set-cookie') ?? '')?.[1];
     expect(cookie).toBeTruthy();
     const partner = t.browser('partner');

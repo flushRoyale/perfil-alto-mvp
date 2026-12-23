@@ -1,6 +1,6 @@
 # Module lender — progress (MVP scope, DESIGN §27)
 
-Status: portal + underwriting DONE (2026-12-23); credit memo: see the next PR.
+Status: DONE for the MVP scope (2026-12-23): portal, underwriting, credit memo.
 
 ## Built
 - `lender.open_application` (consent.granted → borrower-initiated application, pilot branch), inbox without personal
@@ -16,10 +16,17 @@ Status: portal + underwriting DONE (2026-12-23); credit memo: see the next PR.
 - Dev-only portal sign-in (devtools `/m/lender/entrar`).
 - Seed: Banco A core-banking history (Juana 12 on time + paid off; Mario 10 reports, 2 late).
 
+- Credit memo (`memo/`): `GET /p/clientes/:id/informe.pdf`, English, 5 pages (summary + recommendation, the 5 Cs,
+  financial spread + assumptions, ratios vs policy + terms + stress + collateral + seasonality + history, consent
+  record + access log with audit record hashes). pdf-lib, WinAnsi-safe text, attachment, no-store, sandbox CSP.
+  Authorized and logged like the applicant page (`lender.memo.download`, visible to the borrower); the evidence page is
+  read afterwards through the allowlisted `lender.memo_access_log` system transaction.
+
 ## Tests
 `engine.test.ts` (10 golden vectors worked by hand), `portal.test.ts` (6), `underwriting.test.ts` (6, the core story
 end to end: Juana shares live → approve, DSCR 1,98, Bs 916,80; Bs 20 000 → reduced Bs 14.500; Mario declined; Pedro
-needs information; RLS on the lender's own history; Juana's access log).
+needs information; RLS on the lender's own history; Juana's access log) + 4 memo tests (5-page PDF text, borrower
+access-log line for the download, Mario's decline memo and the reduced-amount memo, 404 after revocation).
 
 ## Not built
 Decision recording (see deviations), API v0 routes, repayments upload, referrals, pilot dashboard, exports, lender CLI,

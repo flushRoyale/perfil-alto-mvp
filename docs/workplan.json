@@ -485,7 +485,7 @@
         "scope": "share with Banco A, step-up, ledger grant + receipt, consent.granted, list + revoke with PIN"
       },
       "lender": {
-        "status": "todo",
+        "status": "done",
         "estimate_h": "10-12",
         "scope": "inbox, applicant page, underwriting engine, dashboard, PDF credit memo, decision, policy, seed, dev-only sign-in"
       },

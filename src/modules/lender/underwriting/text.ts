@@ -7,17 +7,18 @@ const pct = (bps: number, comma: boolean): string => {
   return `${comma ? s.replace('.', ',') : s} %`.replace(' %', comma ? ' %' : '%');
 };
 const milli = (m: number, comma: boolean): string => { const s = (m / 1000).toFixed(2); return comma ? s.replace('.', ',') : s; };
+const milli3 = (m: number, comma: boolean): string => { const s = (m / 1000).toFixed(3); return comma ? s.replace('.', ',') : s; };
 
-export function ratioValue(r: Pick<RatioResult, 'value' | 'unit'>, lang: 'es' | 'en'): string {
+export function ratioValue(r: Pick<RatioResult, 'value' | 'unit'> & { code?: RatioResult['code'] }, lang: 'es' | 'en'): string {
   if (r.value === null) return lang === 'es' ? '—' : 'n/a';
   const comma = lang === 'es';
-  if (r.unit === 'milli') return milli(r.value, comma);
+  if (r.unit === 'milli') return r.code === 'CV' ? milli3(r.value, comma) : milli(r.value, comma);
   if (r.unit === 'bps') return pct(r.value, comma);
   return String(r.value);
 }
-export function ratioThreshold(r: Pick<RatioResult, 'threshold' | 'unit' | 'comparator'>, lang: 'es' | 'en'): string {
+export function ratioThreshold(r: Pick<RatioResult, 'threshold' | 'unit' | 'comparator'> & { code?: RatioResult['code'] }, lang: 'es' | 'en'): string {
   const comma = lang === 'es';
-  const v = r.unit === 'milli' ? milli(r.threshold, comma) : r.unit === 'bps' ? pct(r.threshold, comma) : String(r.threshold);
+  const v = r.unit === 'milli' ? (r.code === 'CV' ? milli3(r.threshold, comma) : milli(r.threshold, comma)) : r.unit === 'bps' ? pct(r.threshold, comma) : String(r.threshold);
   return `${r.comparator === '>=' ? '≥' : '≤'} ${v}`;
 }
 export const pctText = (bps: number, lang: 'es' | 'en'): string => pct(bps, lang === 'es');

@@ -71,6 +71,7 @@ export const ROUTES = {
     requestStatus: r('partner', '/p/solicitudes/:id/estado', 'lender'), requestCancel: r('partner', '/p/solicitudes/:id/cancelar', 'lender'),
     applicant: r('partner', '/p/clientes/:applicationId', 'lender'), applicantCeiling: r('partner', '/p/clientes/:applicationId/techo', 'lender'),
     applicantCertificate: r('partner', '/p/clientes/:applicationId/constancia.pdf', 'lender'),
+    applicantMemo: r('partner', '/p/clientes/:applicationId/informe.pdf', 'lender'),   // credit memo (DESIGN §27.4, Phase B addition)
     applicantDecision: r('partner', '/p/clientes/:applicationId/decision', 'lender'), applicantReferral: r('partner', '/p/clientes/:applicationId/referir', 'lender'),
     assistedSignup: r('partner', '/p/registro-asistido', 'lender'), recovery: r('partner', '/p/recuperacion', 'onboarding'),
     repayments: r('partner', '/p/reportes/pagos', 'lender'), repaymentSubmission: r('partner', '/p/reportes/pagos/:submissionId', 'lender'),

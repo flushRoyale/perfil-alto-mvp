@@ -1,36 +1,22 @@
-# Module consent + selfservice — progress (agent consent-selfservice)
+# Module consent — progress (MVP scope, DESIGN §27)
 
-Resume rule: read this file, inspect the files listed, continue from the first unchecked item. Never redo done work.
-Env: `export PATH=$PWD/.tools/node/bin:$PATH`; tests `VITEST_MAX_WORKERS=1 npx vitest run src/modules/consent src/modules/selfservice`.
+Status: consent DONE for the MVP scope (2026-12-23). `npm run test:module -- consent` green (10 tests).
+Selfservice: see the selfservice section of `docs/workplan.json` (`mvp_phase_b`).
 
-## Plan (in order)
-### consent
-- [ ] C0 reading done (CONVENTIONS, §7, §10, §17, §18.5, §15.8, §22.2, contracts, fakes, SQL fns 0015/0017, policy matrix)
-- [ ] C1 core lib: records (§7.2), draft params/hash, receipts (Ed25519), webhook enqueue, ledger helpers
-- [ ] C2 ConsentService + ShareCodeService (services/)
-- [ ] C3 copy.es.ts, templates.ts, audit actions, legal texts (content/legal/consent-*, auth-bancoa-pull)
-- [ ] C4 web routes: share, review, code, pullAuthorize, request, done, abuse, consents, consent, revoke, receipt
-- [ ] C5 console route consentArchive + archive export job + CLI archive-export + CLI receipt-verify
-- [ ] C6 jobs (expire, integrity_audit, profile_updated_debounce, requests_expire, archive_export), event handler notify_request, children lifecycle
-- [ ] C7 home cards, support panel, dataRights, seed
-- [ ] C8 tests (ledger, grant, revoke, expiry, children, receipts, webhooks, coercion, assisted, purpose, archive, contract)
-- [ ] C9 docs/consent/consent-ledger.md
-### selfservice
-- [ ] S1 ComplaintService + complaints intake (public, app, WhatsApp hook)
-- [ ] S2 public pages + legal pages + legal texts (terms, privacy, data-rights)
-- [ ] S3 /s/inicio, Mis datos hub, access log + JSON feed, /s/avisos
-- [ ] S4 download (export v1 JSON + PDF), deletion (request, grace, cancel, executor job)
-- [ ] S5 devices, phone, PIN pages; support-code page
-- [ ] S6 rebuild track + job rebuild_checkins
-- [ ] S7 templates, audit actions, dataRights, seed
-- [ ] S8 tests (export, deletion, access-log, rebuild, complaints-intake, public-pages, contract)
-- [ ] S9 docs/privacy/dpia-draft.md, docs/field/**
+## Built (consent)
+- Share with Banco A, borrower-initiated (`/s/compartir` → draft with a new `PA-YYYY-NNNNNN` → review screen →
+  `/s/confirmar` PIN + code → "Compartir ahora" → `/s/compartir/listo/:code`). Optional boxes re-hash the draft;
+  a proof for an old hash is never used. Cooling-off, staff-marked and on-hold devices are blocked with the §10.6 copy.
+- Ledger: the exact §7.2 record through `consent_append_grant` / `consent_append_revoke` / `consent_append_system`,
+  signed receipts (Ed25519 ledger key, `receipt_append`), `consent.*` events, webhooks (the device-compromise path
+  is reported as `borrower_request`), CONSENT_GRANTED / CONSENT_REVOKED notifications, audit actions.
+- Mis permisos: list, detail with receipts, revoke with the PIN only, receipt page. Home cards (slots 1 and 2).
+- ConsentService: getEffective, listForBorrower, hasEffectiveChild, revokeAllForDeletion, pauseAll, applyConsentBlock.
+- Legal text `consent_loan_evaluation` 1.0.0 (BORRADOR, `approved_ref: null`, pending counsel).
+- Seed: Mario and Pedro already shared with Banco A (same states as the live flow), so the lender inbox has applicants.
 
-## Key decisions
-(none yet)
-
-## Known issues / requests
-(none yet)
-
-## Next step
-C0 → C1
+## Not built
+Assisted / remote requests and share codes (ConsentService request methods throw `ConsentRequestsPostponed`),
+children (repayment reporting, rebuild referral), coercion signals and "Reportar abuso", comprehension check,
+expiry and integrity jobs, ASFI archive and `receipt:verify` CLI, DATA_ACCESSED notices.
+The shared ConsentService contract suite is not run (it expects Juana's seeded assisted consent PA-2026-000123).

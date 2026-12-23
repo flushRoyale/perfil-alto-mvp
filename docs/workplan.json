@@ -480,7 +480,7 @@
         "scope": "ProfileService (income summary), providers income/obligations/essentials/business(+assets), read-only Mi perfil, seed"
       },
       "consent": {
-        "status": "todo",
+        "status": "done",
         "estimate_h": "3-4",
         "scope": "share with Banco A, step-up, ledger grant + receipt, consent.granted, list + revoke with PIN"
       },

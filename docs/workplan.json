@@ -454,5 +454,55 @@
         "src/modules/selfservice/test/contract.test.ts (ComplaintService contract suite)"
       ]
     }
-  ]
+  ],
+  "mvp_phase_b": {
+    "decided": "2026-12-23 (owner): banking pivot, see DESIGN §27",
+    "order": [
+      "onboarding",
+      "profile",
+      "consent",
+      "lender:portal",
+      "lender:underwriting",
+      "lender:dashboard",
+      "lender:memo",
+      "selfservice",
+      "readme",
+      "lender:portfolio (optional)"
+    ],
+    "modules": {
+      "onboarding": {
+        "status": "done",
+        "scope": "login pages, IdentityService, identity provider, persona seed"
+      },
+      "profile": {
+        "status": "todo",
+        "estimate_h": "3",
+        "scope": "ProfileService (income summary), providers income/obligations/essentials/business(+assets), read-only Mi perfil, seed"
+      },
+      "consent": {
+        "status": "todo",
+        "estimate_h": "3-4",
+        "scope": "share with Banco A, step-up, ledger grant + receipt, consent.granted, list + revoke with PIN"
+      },
+      "lender": {
+        "status": "todo",
+        "estimate_h": "10-12",
+        "scope": "inbox, applicant page, underwriting engine, dashboard, PDF credit memo, decision, policy, seed, dev-only sign-in"
+      },
+      "selfservice": {
+        "status": "todo",
+        "estimate_h": "1.5",
+        "scope": "home, Mis datos, access log"
+      },
+      "documents": {
+        "status": "postponed"
+      },
+      "outputs": {
+        "status": "postponed"
+      },
+      "console": {
+        "status": "postponed"
+      }
+    }
+  }
 }

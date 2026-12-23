@@ -5,16 +5,26 @@ import type { ModuleManifest } from '../../contracts/module.ts';
 import { DEV_SIGN_IN_ACTION, lenderDevtools } from './devtools.tsx';
 import { openApplication } from './handlers.ts';
 import { APPLICANT_VIEW, portalRoutes } from './routes/portal.tsx';
+import { seedLender } from './seed.ts';
+import { analysisFor } from './underwriting/index.ts';
+import { UnderwritingDashboard } from './underwriting/view.tsx';
+import { href, ROUTES } from '../../contracts/routes.ts';
 
 export const manifest: ModuleManifest = {
   key: 'lender',
   title: 'Lender portal: applications, underwriting and credit memo (MVP scope)',
   specRefs: ['§1.4 E', 'F6', '§9', '§27'],
-  routes: { partner: (r, ctx) => portalRoutes(r, ctx) },
+  routes: {
+    partner: (r, ctx) => portalRoutes(r, ctx, async (c, a, sections) => {
+      const { analysis, policy } = await analysisFor(ctx, a, sections, c.req.query());
+      return UnderwritingDashboard({ a: analysis, policy, formAction: href(ROUTES.partner.applicant, { applicationId: a.applicationId }) });
+    }),
+  },
   eventHandlers: [openApplication],
   auditActions: [
     { action: APPLICANT_VIEW, category: 'data_access', visibleToBorrower: true, requires: ['subject', 'consent_id', 'data_scopes', 'purpose_code', 'resource'], detailKeys: [] },
     { action: DEV_SIGN_IN_ACTION, category: 'auth', visibleToBorrower: false, requires: ['resource'], detailKeys: ['app'] },
   ],
+  seed: seedLender,
   devtools: lenderDevtools,
 };

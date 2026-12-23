@@ -1,7 +1,10 @@
 // CSRF (§6.5, §19.3): three layers on every POST/PUT/PATCH/DELETE of web, partner and console:
 //  (1) synchronizer token = HMAC(session key, <binding> ‖ 'csrf') in the hidden `_csrf` field or `X-CSRF-Token`,
 //      bound to the session id, or - before login - to the pre-auth flow cookie (login CSRF);
-//  (2) `Origin`, when present, must equal the listener origin;
+//  (2) `Origin`, when present, must equal the listener origin - except the opaque `Origin: null`, which browsers send on
+//      form-submission navigations of our own pages because every page has `Referrer-Policy: no-referrer` (§19.2;
+//      Fetch "serialize a request origin"). `null` is accepted ONLY with `Sec-Fetch-Site: same-origin`: a sandboxed or
+//      cross-site context also sends `null`, but never with same-origin, and the token layer still applies;
 //  (3) `Sec-Fetch-Site`, when present, must be `same-origin` or `none`.
 // GET never mutates. The API has no ambient credentials, so no CSRF there.
 import type { Context, MiddlewareHandler } from 'hono';
@@ -56,8 +59,9 @@ export function csrfProtection(o: CsrfOptions): MiddlewareHandler<AppEnv> {
     if (binding) c.set('csrfToken', csrfTokenFor(o.hmac, binding));
     if (UNSAFE.has(c.req.method) && !(o.exempt?.(c.req.path) ?? false)) {
       const origin = c.req.header('origin');
-      if (origin !== undefined && origin !== o.origin()) throw new CsrfError('origin');
       const site = c.req.header('sec-fetch-site');
+      if (origin === 'null') { if (site !== 'same-origin') throw new CsrfError('origin'); }
+      else if (origin !== undefined && origin !== o.origin()) throw new CsrfError('origin');
       if (site !== undefined && site !== 'same-origin' && site !== 'none') throw new CsrfError('fetch_site');
       const want = c.var.csrfToken;
       const got = await submittedToken(c);

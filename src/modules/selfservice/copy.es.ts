@@ -1,0 +1,46 @@
+// Spanish copy of the selfservice pages (§10.2, §10.7, §18.5).
+export const COPY_ES = {
+  public: {
+    title: 'Tu perfil de ingresos, con tu permiso',
+    lead: 'Perfil Alto junta tus cobros por QR, tus gastos y tus deudas en un perfil. Tú decides con quién compartirlo.',
+    points: [
+      'Compartes solo con tu PIN, desde tu propio teléfono.',
+      'Ves cada vez que una entidad mira tus datos.',
+      'Puedes cancelar el permiso cuando quieras.',
+    ],
+    login: 'Entrar',
+    demo: 'Demostración con datos sintéticos. No uses datos reales.',
+    lenders: 'Portal para entidades',
+  },
+  home: {
+    title: 'Inicio',
+    newDevice: 'Este teléfono es nuevo. Por tu seguridad, podrás compartir datos desde el',
+    at: 'a las',
+    profileTitle: 'Mi perfil',
+    profileDone: 'Tu perfil está completo.',
+    profilePercent: 'Tu perfil está completo al',
+    profileAction: 'Ver mi perfil',
+    myDataTitle: 'Quién vio mis datos',
+    myDataNone: 'Nadie vio tus datos todavía.',
+    myDataAction: 'Ver todo',
+  },
+  myData: {
+    title: 'Mis datos',
+    permissions: 'Mis permisos',
+    permissionsHint: 'Con quién compartes tus datos y hasta cuándo.',
+    log: 'Quién vio mis datos',
+    logHint: 'Cada vez que una entidad mira tus datos, queda aquí.',
+    profile: 'Mi perfil',
+    soon: 'Descargar o borrar tus datos llega en una próxima versión.',
+    see: 'Ver',
+  },
+  log: {
+    title: 'Quién vio mis datos',
+    intro: 'Cada vez que una entidad mira tus datos, queda registrado aquí. Nadie puede borrarlo.',
+    none: 'Nadie vio tus datos todavía.',
+    refresh: 'Actualizar',
+    watching: 'Esta página se actualiza sola.',
+    newOnes: 'Hay accesos nuevos. Toca «Actualizar» para verlos.',
+    cancelHint: 'Si no reconoces un acceso, cancela el permiso en Mis permisos.',
+  },
+} as const;

@@ -1,9 +1,13 @@
-// Stub manifest (§2.3, §24.1): written by the foundation; ownership transfers to module 'selfservice' at Phase B start.
+// Module selfservice (MVP scope, DESIGN §27.2): the public home, the borrower home composed from every module's home
+// cards, Mis datos and the access log with its near-real-time feed. Downloads, deletion, the rebuild track, complaints
+// and the public information pages are postponed.
 import type { ModuleManifest } from '../../contracts/module.ts';
+import { SELFSERVICE_HOME_CARDS, selfserviceRoutes } from './routes.tsx';
 
 export const manifest: ModuleManifest = {
   key: 'selfservice',
-  title: 'Home, Mis datos, rights, rebuild, complaints intake, public site',
-  specRefs: ['F5', 'F8', 'F10', '§2.6'],
-  routes: {},
+  title: 'Borrower home, Mis datos and the access log (MVP scope)',
+  specRefs: ['F5', '§10.2', '§10.7', '§18.5'],
+  routes: { web: selfserviceRoutes },
+  homeCards: SELFSERVICE_HOME_CARDS,
 };

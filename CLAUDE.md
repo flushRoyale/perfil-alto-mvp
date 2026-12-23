@@ -1,0 +1,27 @@
+# Perfil Alto MVP: instructions for Claude sessions
+
+Read this first, then `README.md`, `docs/CONVENTIONS.md` (coding and agent conventions, binding), `docs/DESIGN.md` (technical source of truth) and `docs/workplan.json` + `docs/progress/` (what's done).
+
+## Context (handoff 2026-12-23)
+- Built Oct 12–20, 2026 in VS Code. Phase A (foundation) is complete; the Phase B modules are not built yet (progress notes exist in `docs/progress/module-*.md`).
+- The folder moved from `~/Desktop/vibeapptest` to `~/Code/vibeapptest`. Old absolute paths in docs and `docs/progress/workflows/*.js` still say `~/Desktop/...`: fix them to relative paths or the new location when you touch them.
+- Backed up 2026-12-23 to the **private** GitHub repo `flushRoyale/perfil-alto` (branch `main`, first commit 3b88331).
+- **Synthetic data only.** Never add real names, IDs, phone numbers or bank data.
+
+## Goal of this session
+Finish the project to a state that's worth showing on GitHub: a working, demo-able MVP, not every line of the 6,000-line design.
+1. Check that Phase A still installs and passes: `export PATH=$PWD/.tools/node/bin:$PATH && npm ci && npm test`. Report the real output.
+2. Propose a **scoped Phase B**: the smallest set of modules that gives a demo of the core story (borrower builds a profile → gives consent with a PIN → lender reads it → borrower sees the access log). Estimate effort; wait for the owner's OK before building.
+3. Build module by module with tests (`npm run test:module -- <key>`), committing and pushing after each green module.
+4. Make the repo presentable: a short English portfolio summary at the top of `README.md` (problem, what it does, architecture, security choices, how to run the demo), screenshots or a short GIF of the demo, and a "status / what's next" section. Keep claims honest: it's an MVP on synthetic data, not a launched product.
+
+## Rules
+- **Visibility:** the repo stays private. Making it public is the owner's decision: ask for an explicit yes first. Before asking, run `npm run check` (includes the secrets scan) and a manual scan for personal data and keys in tracked files.
+- `var/`, `node_modules/`, `.tools/` stay git-ignored and local (vault, certs, data).
+- Commits: plain messages in English. **Never add Co-Authored-By, "Generated with Claude" or any AI attribution line.**
+- Push only to `origin` (`flushRoyale/perfil-alto`). Don't create other repos, deploy, or contact any bank, ASFI or anyone else.
+- Regulatory and legal points in the spec are marked "pending counsel": don't present them as settled.
+- Report outcomes faithfully: failing tests are reported with their output.
+
+## Status log
+- 2026-12-23: CLAUDE.md added; new session opened to scope and finish Phase B.

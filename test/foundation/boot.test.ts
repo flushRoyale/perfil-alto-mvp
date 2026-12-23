@@ -76,9 +76,9 @@ describe('boot skeleton (§3.6)', () => {
     expect(fs.existsSync(path.join(v, 'data', 'platform.lock'))).toBe(false);
   });
 
-  it('the registry lists the 8 stub manifests in MODULE_KEYS order', () => {
+  it('the registry lists the 8 manifests (stubs or Phase B modules) in MODULE_KEYS order', () => {
     expect(manifestProblems(MODULE_MANIFESTS)).toEqual([]);
-    expect(MODULE_MANIFESTS.every((m) => Object.keys(m.routes).length === 0)).toBe(true);
+    expect(MODULE_MANIFESTS).toHaveLength(8);
     expect(manifestProblems([...MODULE_MANIFESTS].reverse())[0]).toMatch(/MODULE_KEYS order/);
   });
 });

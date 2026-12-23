@@ -6252,3 +6252,98 @@ Each is a runtime setting with a two-person change, or a config value checked at
 | Clearing cookies removes the device binding | the borrower goes through the new-device flow and the 24 h cooling-off | intended security behavior; the copy explains it ("Por tu seguridad, desde este teléfono nuevo…") |
 | WhatsApp template approval lead times | notifications delayed at launch | templates fixed early (§17.4); SMS fallback; in-app copies always available |
 | The 10-minute signup target depends on the vendor's latency on 3G | F1 "done when" at risk | async vendor call with "te avisaremos", resumable steps, the budget test (§12.9) |
+
+## 27. Phase B MVP scope: lender underwriting and the credit memo (owner decision, 2026-12-23)
+
+Sections 0–26 remain the full design. This section is the **scope actually built** in Phase B: the smallest slice of the
+design that carries the core story, re-centered on the lender's credit analysis. It overrides §24.2 for what is built;
+everything not listed here stays designed and unbuilt (the README's "Status / what's next" lists it).
+
+### 27.1 The story
+
+1. **Merchant profile** (minimal): Juana logs in (onboarding, §6.1) and sees her profile: 12 months of QR sales pulled
+   from Banco A (verified), business costs, household expenses, debts, savings and business assets (self-reported).
+2. **Consent with PIN** (§7, minimal): she shares her profile with Banco A for a loan evaluation: scopes screen →
+   PIN + code (step-up) → ledger record, signed receipt, `consent.granted`. She can revoke with her PIN (≤ 3 taps).
+3. **Underwriting** (new, lender portal): the application appears in Ana's inbox. The applicant page reads the
+   consented sections (every read logged, E3/E6) and the **underwriting dashboard** builds the financial statements,
+   the ratios against the lender's policy thresholds, the proposed terms and a stress test.
+4. **PDF credit memo** (new, the centerpiece): "Descargar informe de crédito" renders a multi-page memo with the 5 Cs,
+   the financial spread, the ratio table, proposed terms, the stress test, collateral, a recommendation and a final page
+   with the consent record and the access log of this application.
+5. **Access log** (§18.5): Juana's "Quién vio mis datos" shows every portal view and the memo download.
+
+**Regulatory framing (pending counsel).** The spec's rule stays: Perfil Alto never computes, shows or sells a credit
+score (credit-bureau activity in Bolivia). The underwriting dashboard and the memo are the **lender's own internal
+assessment of its own applicant**, computed in the lender's portal from data the borrower consented to share with that
+lender, shown only to that lender's authorized users, never returned to other lenders, never stored as a reusable
+attribute of the borrower. Whether this framing holds under ASFI rules is marked **pending counsel**.
+
+### 27.2 Module scope
+
+| Module | Built (MVP) | Postponed (designed, not built) |
+|---|---|---|
+| onboarding | login pages, IdentityService, `identity` provider, persona seed (done) | signup, KYC capture, duplicates, recovery, promoter view |
+| profile | ProfileService (income summary), providers `income`, `obligations`, `essentials`, `business` (+ assets), read-only "Mi perfil" page, persona seed (12 months for Juana, Mario, Pedro) | profile wizard and edits, corrections, round-trip and conflict detection, tier downgrade, statements |
+| consent | share with Banco A (borrower-initiated), step-up, ledger grant + receipt, `consent.granted`, Mis permisos list + revoke with PIN, ConsentService (read methods) | assisted/remote requests, share codes, children, coercion signals, expiry jobs, ASFI archive |
+| lender | inbox, applicant page, **underwriting engine + dashboard**, **PDF credit memo**, decision record, policy thresholds, seed (a prior Banco A loan with repayment history for Juana); dev-only "entrar como" in devtools | API v0 routes beyond the gateway, repayments upload, referrals, pilot dashboard, exports, lender CLI |
+| selfservice | `/s/inicio`, Mis datos hub, access log page (+ JSON feed) | public site pages, download, deletion, rebuild track, complaints |
+| documents, outputs, console | — (stubs) | everything (the memo's proposed terms replace the ceiling in this MVP) |
+
+### 27.3 Underwriting engine (`src/modules/lender/underwriting/`, pure functions, integer centavos)
+
+Inputs: the scoped sections the consent covers (income months, obligations, essentials, business + assets), the
+lender's own repayment history for the borrower (`loans`, `repayment_reports`), the requested terms, the policy.
+Every output carries the list of assumptions it used (printed on the dashboard and in the memo).
+
+- **Income statement (monthly, last 6–12 months):** sales = QR sales (verified) + other sales (self-reported, shown
+  separately); cost of sales and operating costs = max(declared business costs, typical cost ratio of the business type
+  × sales) (assumption table per business type); **net business income** = sales − costs. Shock months (§14.8) are
+  flagged and excluded from the "normal month" figures, never hidden.
+- **Cash-flow statement (monthly):** net business income − household expenses (declared, floored at the benchmark p10)
+  − existing debt service (monthly equivalent of every obligation, formal and informal) = free cash flow before the new
+  loan; − proposed installment = net cash flow.
+- **Balance sheet (as of today, simple):** assets = savings + inventory + equipment + vehicle (self-reported values);
+  liabilities = outstanding balances of the declared debts (monthly equivalent × remaining months; assumption);
+  equity = assets − liabilities.
+- **Ratios:** DSCR = (net business income − household) / (existing debt service + proposed installment), on the normal
+  month; debt-to-income = total debt service / sales; revenue volatility = coefficient of variation of monthly sales
+  (excluding shock months); seasonality = best and worst month vs the mean; payment history = this lender's prior loans
+  (share on time, worst days late, months reported).
+- **Policy thresholds** (`config.modules.lender.policy`, versioned, shown with every ratio): minimum DSCR 1.25,
+  maximum DTI 40 %, maximum CV 0.35, minimum stressed DSCR 1.00, minimum 6 months of sales, maximum tenor 36 months.
+- **Proposed terms:** amount, tenor and annual rate from the officer (defaults from the application) → French-annuity
+  installment; the maximum installment that keeps DSCR at the policy minimum, and its amount.
+- **Stress test:** sales −20 % (costs that scale with sales scale too) → stressed DSCR and free cash flow.
+- **Recommendation** (rules over the thresholds, the decision stays with the credit committee): all pass ⇒ approve as
+  proposed; only the stress test fails or DSCR is short ⇒ approve a reduced amount (the computed maximum); missing
+  months, DTI or payment history fail ⇒ decline or request more information, with the failing items listed.
+
+### 27.4 Dashboard and memo
+
+- **Dashboard** (`/p/clientes/:applicationId`, loan_officer of the branch or risk_manager): identity, the three
+  statements, a ratio table with pass/fail against each threshold, the terms form (GET recomputes, nothing stored),
+  stress test, recommendation, and the "Descargar informe de crédito" button. Each view records
+  `lender.portal.applicant.view` before reading (§7.10).
+- **Credit memo** (`GET /p/clientes/:applicationId/informe.pdf`: a new lender-owned constant `ROUTES.partner.applicantMemo`
+  added to `routes.ts`; contracts are frozen after Phase A, so this is a recorded deviation): **pdf-lib 1.17.1** (already pinned in §22.1, pure JS, no install scripts, standard Helvetica,
+  WinAnsi; no new dependency). Pages: (1) cover and summary with recommendation; (2) the 5 Cs; (3) financial spread
+  (income statement, cash flow, balance sheet) with assumptions; (4) ratios vs policy, proposed terms, stress test,
+  collateral; (5) consent record (ledger seq, record hash, receipt code, scopes, purpose, dates) and the access log of
+  this application. Every page: "SINTÉTICO · Evaluación interna de la entidad · No es un puntaje". The download records
+  `lender.memo.download` (visible to the borrower) before reading; the memo is generated on request and not stored.
+- **Access log page of the memo:** the lender role cannot read `audit_events` (§4.6). One app_system label is added to
+  `SYSTEM_TX_ALLOWLIST.lender` (`lender.memo_access_log`, a recorded deviation): it reads only the access events of
+  this consent whose actor organization is this lender.
+- **Memo language:** English (§27.6). The dashboard stays in Spanish like the rest of the portal.
+
+### 27.5 Optional: portfolio view
+
+If time allows: `/p/panel` shows ~50 synthetic merchants of Banco A's own book (deterministic generator, synthetic),
+grouped into internal risk tiers by DSCR band, with expected loss = PD × LGD × EAD per tier (assumed PD/LGD, printed).
+Internal to the lender; no tier is ever shown to the borrower or to another lender.
+
+### 27.6 Owner decisions and demo notes
+
+- Memo language: **English** (decided by the owner 2026-12-23); the borrower UI and the portal stay in Spanish.
+- The demo needs the dev clock advanced 24 h after Juana logs in on a new browser (new-device cooling-off, §6.1).

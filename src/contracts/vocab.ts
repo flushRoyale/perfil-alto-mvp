@@ -195,7 +195,7 @@ export const SYSTEM_TX_ALLOWLIST: { readonly [K in ModuleKey]: readonly string[]
   profile: ['profile.correction_open'],
   consent: [],
   outputs: ['outputs.certificate_store', 'outputs.ceiling_ensure_current'],
-  lender: [],
+  lender: ['lender.memo_access_log'],                          // DESIGN §27.4: the memo's consent record + access log page
   console: ['console.emergency_mirror', 'console.signup_days', 'console.reference_sync'],
   selfservice: ['selfservice.whatsapp_inbound', 'selfservice.deletion_revoke_all', 'selfservice.rebuild_self_enroll'],
 };

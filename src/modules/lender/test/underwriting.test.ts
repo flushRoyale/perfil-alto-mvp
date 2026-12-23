@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DEV_PIN, PERSONAS } from '../../../contracts/personas.ts';
 import { sql } from '../../../platform/db/sql.ts';
 import { createTestPlatform, type OrgClient, type TestPlatform } from '../../../../test/harness/createTestPlatform.ts';
+import { socketEnv } from '../../../../test/harness/http.ts';
 
 let t: TestPlatform;
 let ana: OrgClient;
@@ -88,5 +89,82 @@ describe('underwriting dashboard', () => {
     const j = await t.asBorrower('juana');
     const lines = await t.plane.db.withRole('app_borrower', j.claims(), (tx) => t.platform.accessLog.list(tx, { limit: 20 }));
     expect(lines.filter((l) => l.action === 'lender.portal.applicant.view').length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+/** GET on the partner app with Ana's cookies, keeping the body as bytes (the test browser reads text). */
+async function pdfGet(path: string): Promise<Response> {
+  const url = new URL(path, t.p.edge.origins.partner);
+  const cookie = [...ana.browser.cookies].map(([k, v]) => `${k}=${v}`).join('; ');
+  return t.p.edge.apps.partner.app.request(url.toString(), { method: 'GET', headers: { cookie, 'user-agent': ana.browser.userAgent, accept: 'application/pdf', host: url.host } },
+    socketEnv({ remoteAddress: '127.0.0.1' }));
+}
+
+describe('credit memo (PDF)', () => {
+  const text = async (bytes: Uint8Array) => {
+    const { extractText, getDocumentProxy } = await import('unpdf');
+    const doc = await getDocumentProxy(new Uint8Array(bytes));
+    const r = await extractText(doc, { mergePages: false });
+    return { pages: r.totalPages, text: (r.text as string[]).map((p) => p.replace(/\s+/g, ' ')) };
+  };
+
+  it('the dashboard links the memo; the memo is a 5-page English PDF with the 5 Cs, spread, ratios and the evidence page', async () => {
+    const id = await appIdOf(juana.id);
+    const page = await ana.browser.get(`/p/clientes/${id}`);
+    expect(page.text).toContain(`/p/clientes/${id}/informe.pdf`);
+    const res = await pdfGet(`/p/clientes/${id}/informe.pdf`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('application/pdf');
+    expect(res.headers.get('content-disposition')).toMatch(/^attachment; filename="credit-memo-PA-\d{4}-\d{6}\.pdf"$/);
+    expect(res.headers.get('cache-control')).toContain('no-store');
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (process.env['MEMO_SAMPLE']) (await import('node:fs')).writeFileSync(process.env['MEMO_SAMPLE'], bytes);
+    expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe('%PDF-');
+    expect(bytes.length).toBeLessThan(80_000);
+    const { pages, text: p } = await text(bytes);
+    expect(pages).toBe(5);
+    expect(p[0]).toContain('Credit Memorandum');
+    expect(p[0]).toContain('Juana Mamani Quispe (CI 9990012 LP)');
+    expect(p[0]).toContain('Recommendation: Approve as proposed');
+    expect(p[0]).toContain('installment Bs 916.80');
+    expect(p[0]).toContain('APR_STANDARD');
+    expect(p[0]).toContain('not a credit score');
+    expect(p[1]).toMatch(/CHARACTER.*CAPACITY.*CAPITAL.*COLLATERAL.*CONDITIONS/);
+    expect(p[1]).toContain('installments reported, 12 on time');
+    expect(p[1]).toContain('Sales fell 51% during the May-June 2026 blockades');
+    expect(p[2]).toContain('Financial spread');
+    expect(p[2]).toContain('Normal month');
+    expect(p[2]).toContain('Pasanaku');
+    expect(p[3]).toContain('Debt service coverage (DSCR) 1.98 >= 1.25 Pass');
+    expect(p[3]).toContain('STRESS TEST');
+    expect(p[4]).toContain('Consent record and access log');
+    expect(p[4]).toContain('PIN + one-time code');
+    expect(p[4]).toContain('Downloaded this credit memo');
+    expect(p[4]).toContain('Viewed the applicant page');
+    expect(p.join(' ')).not.toMatch(/scoring|rating|credit score of/i);
+  });
+
+  it('the download is in the borrower\'s access log, with its own text', async () => {
+    const j = await t.asBorrower('juana');
+    const lines = await t.plane.db.withRole('app_borrower', j.claims(), (tx) => t.platform.accessLog.list(tx, { limit: 30 }));
+    const memo = lines.filter((l) => l.action === 'lender.memo.download');
+    expect(memo.length).toBeGreaterThanOrEqual(1);
+    expect(t.platform.accessLog.toLines(memo)[0]?.lineEs).toContain('descargó un informe de crédito');
+  });
+
+  it('Mario\'s memo says decline with the capacity reason; terms in the query reach the memo', async () => {
+    const res = await pdfGet(`/p/clientes/${await appIdOf(PERSONAS.borrowers.mario.id)}/informe.pdf`);
+    const { text: p } = await text(new Uint8Array(await res.arrayBuffer()));
+    expect(p[0]).toContain('Recommendation: Decline');
+    expect(p[0]).toContain('REJ_CAPACITY');
+    const big = await pdfGet(`/p/clientes/${await appIdOf(juana.id)}/informe.pdf?monto=20000&plazo=12&tasa=18`);
+    const { text: q } = await text(new Uint8Array(await big.arrayBuffer()));
+    expect(q[0]).toContain('Recommendation: Approve a reduced amount');
+    expect(q[0]).toContain('Bs 14,500 over 12 months');
+  });
+
+  it('after the borrower revokes, the memo is 404', async () => {
+    await t.plane.db.withRole('app_system', { request_id: 'req_t', job: 'test' }, (tx) => t.services.consent.pauseAll(tx, PERSONAS.borrowers.mario.id as never));
+    expect((await pdfGet(`/p/clientes/${await appIdOf(PERSONAS.borrowers.mario.id)}/informe.pdf`)).status).toBe(404);
   });
 });

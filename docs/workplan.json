@@ -490,7 +490,7 @@
         "scope": "inbox, applicant page, underwriting engine, dashboard, PDF credit memo, decision, policy, seed, dev-only sign-in"
       },
       "selfservice": {
-        "status": "todo",
+        "status": "done",
         "estimate_h": "1.5",
         "scope": "home, Mis datos, access log"
       },

@@ -475,7 +475,7 @@
         "scope": "login pages, IdentityService, identity provider, persona seed"
       },
       "profile": {
-        "status": "todo",
+        "status": "done",
         "estimate_h": "3",
         "scope": "ProfileService (income summary), providers income/obligations/essentials/business(+assets), read-only Mi perfil, seed"
       },

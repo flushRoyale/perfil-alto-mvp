@@ -30,8 +30,8 @@ export const identityProvider: ScopedDataProvider = {
       <section class="card section-identity">
         <h2>{COPY_ES.portal.identityTitle}</h2>
         <dl>
-          <dt>{COPY_ES.portal.fullName}</dt><dd>{j.full_name.value} <TierBadge tier="verified" at={at} source="kyc_vendor" /></dd>
-          <dt>{COPY_ES.portal.ci}</dt><dd>{ci} <TierBadge tier="verified" at={at} source="kyc_vendor" /></dd>
+          <dt>{COPY_ES.portal.fullName}</dt><dd>{j.full_name.value} <TierBadge tier="verified" at={at} /></dd>
+          <dt>{COPY_ES.portal.ci}</dt><dd>{ci} <TierBadge tier="verified" at={at} /></dd>
           <dt>{COPY_ES.portal.verifiedAt}</dt><dd><DateTime at={at} /></dd>
         </dl>
       </section>

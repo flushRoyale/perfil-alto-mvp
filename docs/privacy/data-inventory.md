@@ -14,7 +14,7 @@ static checks refuse the forbidden-attribute words (`FORBIDDEN_ATTRIBUTE_WORD`, 
 ## Summary
 
 - **control**: 34 tables, 362 columns, 0 encrypted columns; by class: auth 82, ops 270, pii 10.
-- **BO-B**: 89 tables, 1010 columns, 49 encrypted columns; by class: auth 182, biometric 17, financial 203, ops 466, pii 72, ref 70.
+- **BO-B**: 90 tables, 1019 columns, 51 encrypted columns; by class: auth 182, biometric 17, financial 212, ops 466, pii 72, ref 70.
 
 ## Control plane (`control`)
 
@@ -622,7 +622,7 @@ org user passkeys (the only org login)
 
 ## BO-B data plane (`bo_b`, every data plane uses the same schema)
 
-Migrations hash `a7c3cf12fa00` · 89 tables · 1010 columns.
+Migrations hash `6a19b07d891e` · 90 tables · 1019 columns.
 
 ### `audit_events`
 
@@ -1798,6 +1798,22 @@ watermarked portal exports
 | `watermark_id` | text | watermarked portal exports | 10 y | ops | none | none |
 | `sha256` | bytea | watermarked portal exports | 10 y | ops | none | none |
 | `created_at` | timestamp with time zone | watermarked portal exports | 10 y | ops | none | none |
+
+### `profile_assets`
+
+Self-reported business assets (inventory, equipment, vehicles) for the lender balance sheet and collateral
+
+| Column | Type | Purpose | Retention | Class | Enc | Lender scope |
+|---|---|---|---|---|---|---|
+| `id` | uuid | self-reported business assets | life of account | financial | none | business |
+| `borrower_id` | uuid | self-reported business assets | life of account | financial | none | business |
+| `kind` | text | self-reported business assets | life of account | financial | none | business |
+| `description_enc` | bytea | self-reported business assets | life of account | financial | b | business |
+| `value_enc` | bytea | self-reported business assets | life of account | financial | b | business |
+| `acquired_year` | smallint | self-reported business assets | life of account | financial | none | business |
+| `tier` | text | self-reported business assets | life of account | financial | none | business |
+| `status` | text | self-reported business assets | life of account | financial | none | business |
+| `created_at` | timestamp with time zone | self-reported business assets | life of account | financial | none | business |
 
 ### `promoter_tickets`
 

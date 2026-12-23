@@ -21,11 +21,14 @@ describe.each(planes)('migrations of $plane', ({ plane, dir, count }) => {
 
   it('apply cleanly to a fresh database, and a re-run is a no-op', async () => {
     const ms = loadMigrations({ rootDir: REPO_ROOT, planeDir: dir });
+    const modules = ms.filter((m) => m.module).length;              // Phase B escape-hatch files ('<key>:NNNN')
+    expect(ms.filter((m) => m.module).every((m) => /^[a-z]+:\d{4}$/.test(m.version))).toBe(true);
     const first = await runMigrations(db, ms);
-    expect(first.applied).toHaveLength(count);
+    expect(first.applied.filter((v) => !v.includes(':'))).toHaveLength(count);
+    expect(first.applied).toHaveLength(count + modules);
     const second = await runMigrations(db, ms);
     expect(second.applied).toEqual([]);
-    expect(second.alreadyApplied).toHaveLength(count);
+    expect(second.alreadyApplied).toHaveLength(count + modules);
   });
 });
 

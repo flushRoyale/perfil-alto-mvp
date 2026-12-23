@@ -89,5 +89,7 @@ export const COPY_ES = {
     title: 'Entrar al portal (atajo de desarrollo)',
     note: 'Solo en desarrollo. Abre una sesión sin llave de acceso para la demostración. En el piloto no existe.',
     as: 'Entrar como',
+    opened: 'Sesión abierta.',
+    go: 'Ir al portal',
   },
 } as const;

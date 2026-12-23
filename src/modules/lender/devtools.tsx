@@ -62,7 +62,15 @@ export function lenderDevtools(r: RouteBuilder, ctx: ModuleContext): void {
       await p.audit.append(tx, { action: DEV_SIGN_IN_ACTION, outcome: 'success', actor: { type: 'system' }, resource: { type: 'org_user', id: user.id }, details: { app: 'partner' } });
     });
     writeCookie(c, COOKIES.partnerSession, token, { sameSite: 'Strict' });
-    return c.redirect(`${p.config.partnerOrigin}${ROUTES.partner.home.path}`, 303);
+    // a page, not a redirect: the CSP form-action 'self' also applies to the redirect after a form POST, and the
+    // portal is another origin (port), so the browser would block a 303 there
+    const to = `${p.config.partnerOrigin}${ROUTES.partner.home.path}`;
+    return renderPage(c, (
+      <LayoutFor c={c} title={COPY_ES.dev.title} refreshTo={to}>
+        <h1>{COPY_ES.dev.opened}</h1>
+        <p><a class="button" href={to}>{COPY_ES.dev.go}</a></p>
+      </LayoutFor>
+    ));
   });
 }
 

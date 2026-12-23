@@ -14,7 +14,7 @@ static checks refuse the forbidden-attribute words (`FORBIDDEN_ATTRIBUTE_WORD`, 
 ## Summary
 
 - **control**: 34 tables, 362 columns, 0 encrypted columns; by class: auth 82, ops 270, pii 10.
-- **BO-B**: 90 tables, 1019 columns, 51 encrypted columns; by class: auth 182, biometric 17, financial 212, ops 466, pii 72, ref 70.
+- **BO-B**: 91 tables, 1028 columns, 51 encrypted columns; by class: auth 182, biometric 17, financial 221, ops 466, pii 72, ref 70.
 
 ## Control plane (`control`)
 
@@ -622,7 +622,7 @@ org user passkeys (the only org login)
 
 ## BO-B data plane (`bo_b`, every data plane uses the same schema)
 
-Migrations hash `6a19b07d891e` · 90 tables · 1019 columns.
+Migrations hash `f23909e8f150` · 91 tables · 1028 columns.
 
 ### `audit_events`
 
@@ -1597,6 +1597,22 @@ per-lender pseudonymous applicant ids
 | `borrower_id` | uuid | per-lender pseudonymous applicant ids | life of account | ops | none | none |
 | `applicant_id` | text | per-lender pseudonymous applicant ids | life of account | ops | none | none |
 | `created_at` | timestamp with time zone | per-lender pseudonymous applicant ids | life of account | ops | none | none |
+
+### `lender_core_history`
+
+The lender's own repayment history with a borrower (core-banking extract), for its internal credit assessment
+
+| Column | Type | Purpose | Retention | Class | Enc | Lender scope |
+|---|---|---|---|---|---|---|
+| `id` | uuid | lender own repayment history | lender relationship | financial | none | none |
+| `lender_id` | uuid | lender own repayment history | lender relationship | financial | none | none |
+| `borrower_id` | uuid | lender own repayment history | lender relationship | financial | none | none |
+| `loan_ref` | text | lender own repayment history | lender relationship | financial | none | none |
+| `period` | text | lender own repayment history | lender relationship | financial | none | none |
+| `status` | text | lender own repayment history | lender relationship | financial | none | none |
+| `days_late` | smallint | lender own repayment history | lender relationship | financial | none | none |
+| `source` | text | lender own repayment history | lender relationship | financial | none | none |
+| `loaded_at` | timestamp with time zone | lender own repayment history | lender relationship | financial | none | none |
 
 ### `lender_decisions`
 

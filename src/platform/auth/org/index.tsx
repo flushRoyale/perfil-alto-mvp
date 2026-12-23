@@ -35,6 +35,11 @@ export * from './permissions.ts';
 export { ORG_IDLE_MS, ORG_ABSOLUTE_MS, revokeOrgSessions, type OrgAuthDeps } from './sessions.ts';
 
 export const INVITE_TTL_MS = 72 * 3_600_000;
+
+/** Audit reference of a passkey credential: 'cr:' + the first 16 base64url characters of its id. The prefix keeps the
+ *  value starting with a letter (base64url may start with '-' or '_'), and a run of 7+ digits is cut to 6, so the value
+ *  always passes the audit detail rule (§18.1). Without it ~3 % of enrollments failed with a 500. */
+export const credentialRef = (credentialId: Buffer): string => `cr:${credentialId.toString('base64url').slice(0, 16).replace(/\d{7,}/g, (m) => m.slice(0, 6))}`;
 export const FRESH_ASSERTION_MAX_S = 300;
 
 export const ORG_COPY_ES = {
@@ -417,7 +422,7 @@ export function createOrgAuth(d: OrgAuthDeps): OrgAuth {
         if (acc.rowCount !== 1) throw new AppError('conflict', 409, 'err.conflict');
         const actor = { type: actorTypeOf(inv.org_kind), id: ch.org_user_id, orgId: inv.org_id };
         await d.audit.append(tx, { action: 'org_user.activated', outcome: 'success', actor, resource: { type: 'org_user', id: ch.org_user_id } });
-        await d.audit.append(tx, { action: 'auth.org.passkey_registered', outcome: 'success', actor, details: { credential_ref: cred.credentialId.toString('base64url').slice(0, 16) } });
+        await d.audit.append(tx, { action: 'auth.org.passkey_registered', outcome: 'success', actor, details: { credential_ref: credentialRef(cred.credentialId) } });
         await createOrgSession(d, c, tx, { orgUserId: ch.org_user_id, app });
         await d.audit.append(tx, { action: 'auth.org.login', outcome: 'success', actor, details: { app } });
       });

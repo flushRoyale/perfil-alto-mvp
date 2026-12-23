@@ -103,7 +103,7 @@ Keywords: **MUST** = required for the MVP build; **SHOULD** = expected unless a 
 
 ## 2. Repository layout and file-ownership map
 
-### 2.1 Tree (repo root `/Users/jhon/Desktop/vibeapptest`)
+### 2.1 Tree (repo root)
 
 ```
 package.json  package-lock.json  tsconfig.json  vitest.config.ts  .gitignore  .npmrc  README.md      [foundation]
@@ -5686,7 +5686,7 @@ RESULT: NO-GO (14 blocking gates not approved)
 
 ### 22.1 Dependencies (exact versions, installed once in Phase A, then frozen)
 
-Install with `npm install --save-exact --before=2026-09-28 <packages>`. Node v24.21.0 and npm 11.19 are project-local (`export PATH=/Users/jhon/Desktop/vibeapptest/.tools/node/bin:$PATH`).
+Install with `npm install --save-exact --before=2026-09-28 <packages>`. Node v24.21.0 and npm 11.19 are project-local (`export PATH=$PWD/.tools/node/bin:$PATH`).
 
 | Package | Version | Use |
 |---|---|---|

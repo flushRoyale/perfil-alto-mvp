@@ -7,10 +7,10 @@ export const meta = {
   ],
 }
 
-const ROOT = '/Users/jhon/Desktop/vibeapptest'
+const ROOT = '.'
 const SPEC = ROOT + '/MVP_Website_Spec_El_Alto_Pilot.md'
-const SD = '/Users/jhon/Desktop/vibeapptest/docs/progress/drafts'
-const NODE = 'export PATH=/Users/jhon/Desktop/vibeapptest/.tools/node/bin:$PATH'
+const SD = 'docs/progress/drafts'
+const NODE = 'export PATH=$PWD/.tools/node/bin:$PATH'
 
 const CONTEXT = `You are part of a small team building a WORKING, locally-runnable MVP of the product in the spec at ${SPEC} (read it fully; it is the source of truth). The user asked us to "follow the .md instructions", i.e. build what the spec describes.
 

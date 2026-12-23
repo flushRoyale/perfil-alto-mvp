@@ -5,7 +5,7 @@ Normative source: `docs/DESIGN.md` (§2.4 is the excerpt of this file). Phase B 
 
 ## 1. Environment and commands
 
-- Every shell command starts with `export PATH=/Users/jhon/Desktop/vibeapptest/.tools/node/bin:$PATH` (Node 24.21, npm 11.19).
+- Every shell command starts with `export PATH=$PWD/.tools/node/bin:$PATH` (Node 24.21, npm 11.19).
 - Dependencies are frozen (§22.1). `npm ci` is the only install command. Never edit `package.json`; escalate instead (§2.3 item 9).
 - `npm run typecheck` (tsc 7, `noEmit`) · `npm test` (= typecheck → vitest project `unit` (parallel) → project `tools` (the on-disk tools end to end, alone)) · `npm run test:module -- <key>` (vitest on `src/modules/<key>/`) · `npm run test:e2e` · `npm run test:nonneg`.
 - Each vitest worker holds several PGlite (WASM) databases (~0.5-1 GB): `vitest.config.ts` caps workers at 50 % of the CPUs (`VITEST_MAX_WORKERS=<n>` overrides). Keep heavy on-disk tests out of the parallel `unit` project.

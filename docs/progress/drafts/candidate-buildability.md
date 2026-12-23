@@ -95,7 +95,7 @@ These cannot be coded. Each one becomes a `launch_gates` row (§22.4) with an ev
 ### 2.1 Tree (F = foundation-owned, M:<key> = module-owned, C = Phase C)
 
 ```
-perfilqr/                                   (project root = /Users/jhon/Desktop/vibeapptest)
+perfilqr/                                   (project root = repo root)
 ├── package.json, package-lock.json          F  all deps pinned exact; all npm scripts pre-wired (§22.1)
 ├── tsconfig.json, vitest.config.ts          F
 ├── .npmrc                                   F  save-exact=true, ignore-scripts=true, audit-level=high

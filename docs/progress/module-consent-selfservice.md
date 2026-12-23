@@ -1,7 +1,7 @@
 # Module consent + selfservice — progress (agent consent-selfservice)
 
 Resume rule: read this file, inspect the files listed, continue from the first unchecked item. Never redo done work.
-Env: `export PATH=/Users/jhon/Desktop/vibeapptest/.tools/node/bin:$PATH`; tests `VITEST_MAX_WORKERS=1 npx vitest run src/modules/consent src/modules/selfservice`.
+Env: `export PATH=$PWD/.tools/node/bin:$PATH`; tests `VITEST_MAX_WORKERS=1 npx vitest run src/modules/consent src/modules/selfservice`.
 
 ## Plan (in order)
 ### consent

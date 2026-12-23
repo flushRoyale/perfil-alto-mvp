@@ -17,7 +17,7 @@
 Notes: required subsections: 13.6 verify, 14.6 reason codes(+rebuild map), 14.8 DS5630, 15.1 perm matrix(+SoD), 15.2 console routes, 15.6 access review, 17.3 guard, 18.1 taxonomy, 20.1 ModuleManifest(module.ts), 22.1 deps; forensic check codes F01-F14 (F12 = cross-borrower dup doc); alerts A01-A30 (A01 lender 10x, A02 exports, A03 new admin, A05-b UA change, A06 concurrent geo, A07 consent dev velocity, A08 signup velocity, A09 OTP breaker, A12 access after end, A14 webhook dead, A17 abuse, A18 officer pattern, A20 lender auth/IP, A22 KEK age, A24 access review, A26 complaint SLA, A27 offboarding, A28 coverage, A29 staff device, A30 cooling-off attempts). Ceiling = calc/ceiling2.mjs (Juana C=940, 12m 10200; Rosa 470; Mario 0).
 
 PAUSED by orchestrator 2026-10-12 18:22 (user closing laptop). Verified by diff against the concatenated parts: fixes F1-F8 are ALL applied in DESIGN.md (do not re-apply). Resume at graft G1, then sections 11-26.
-Backup of salvaged drafts (survives reboot): /Users/jhon/Desktop/vibeapptest/docs/progress/drafts (parts/, calc/ceiling*.mjs, candidate-buildability.md)
+Backup of salvaged drafts (survives reboot): docs/progress/drafts (parts/, calc/ceiling*.mjs, candidate-buildability.md)
 
 RESUMED session 2 (2026-10-12 ~20:20): re-read spec + DESIGN 0-10 + buildability grafts done. G12 = dev HSTS max-age=300.
 Versions (npm --before=2026-09-28): @signpdf/* 3.3.0, unpdf 1.8.1, @types/node 24.19.0 (24.19.2 is too new: published 2026-10-09), @types/node-forge 1.3.14, @types/qrcode 1.5.6

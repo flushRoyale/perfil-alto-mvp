@@ -9,9 +9,9 @@ export const meta = {
   ],
 }
 
-const ROOT = '/Users/jhon/Desktop/vibeapptest'
+const ROOT = '.'
 const SPEC = ROOT + '/MVP_Website_Spec_El_Alto_Pilot.md'
-const NODE = 'export PATH=/Users/jhon/Desktop/vibeapptest/.tools/node/bin:$PATH'
+const NODE = 'export PATH=$PWD/.tools/node/bin:$PATH'
 
 const CONTEXT = `You are a build agent implementing the MVP specified in ${SPEC}, following the authoritative technical design ${ROOT}/docs/DESIGN.md (6,254 lines; "§" numbers refer to it) and ${ROOT}/docs/workplan.json. The design is the source of truth for names, schema, contracts, routes and behavior; the spec is the source of truth for intent. If you find a design error, implement the sensible fix and append one line to ${ROOT}/docs/progress/design-deviations.md (create it if missing) so other agents know.
 

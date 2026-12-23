@@ -6,9 +6,9 @@ export const meta = {
   ],
 }
 
-const ROOT = '/Users/jhon/Desktop/vibeapptest'
+const ROOT = '.'
 const SPEC = ROOT + '/MVP_Website_Spec_El_Alto_Pilot.md'
-const NODE = 'export PATH=/Users/jhon/Desktop/vibeapptest/.tools/node/bin:$PATH'
+const NODE = 'export PATH=$PWD/.tools/node/bin:$PATH'
 
 const CONTEXT = `You are a module build agent (Phase B) implementing the MVP specified in ${SPEC}, following the authoritative technical design ${ROOT}/docs/DESIGN.md ("§" numbers refer to it) and ${ROOT}/docs/workplan.json. The foundation (Phase A) is DONE and verified: typecheck clean, 479 tests passing, all listeners boot. It provides every cross-cutting service, the complete schema with RLS, the contracts (src/contracts, frozen), fakes for every service, the UI kit and the test harness. The design is the source of truth for names and behavior; the spec for intent.
 

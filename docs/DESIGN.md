@@ -6335,7 +6335,7 @@ Every output carries the list of assumptions it used (printed on the dashboard a
 - **Access log page of the memo:** the lender role cannot read `audit_events` (§4.6). One app_system label is added to
   `SYSTEM_TX_ALLOWLIST.lender` (`lender.memo_access_log`, a recorded deviation): it reads only the access events of
   this consent whose actor organization is this lender.
-- **Memo language:** see §27.6.
+- **Memo language:** English (§27.6). The dashboard stays in Spanish like the rest of the portal.
 
 ### 27.5 Optional: portfolio view
 
@@ -6343,8 +6343,7 @@ If time allows: `/p/panel` shows ~50 synthetic merchants of Banco A's own book (
 grouped into internal risk tiers by DSCR band, with expected loss = PD × LGD × EAD per tier (assumed PD/LGD, printed).
 Internal to the lender; no tier is ever shown to the borrower or to another lender.
 
-### 27.6 Open decisions for the owner
+### 27.6 Owner decisions and demo notes
 
-- Memo language: English (portfolio audience) or Spanish (Banco A's credit committee) — proposed: English memo,
-  Spanish borrower UI.
+- Memo language: **English** (decided by the owner 2026-12-23); the borrower UI and the portal stay in Spanish.
 - The demo needs the dev clock advanced 24 h after Juana logs in on a new browser (new-device cooling-off, §6.1).

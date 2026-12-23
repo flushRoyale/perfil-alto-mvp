@@ -65,6 +65,22 @@ describe('CSRF (three layers)', () => {
     expect(forged.text).toContain('La página caducó');
   });
 
+  it('a form navigation of our own page (Referrer-Policy no-referrer ⇒ Origin: null) is accepted only with Sec-Fetch-Site same-origin', async () => {
+    // regression (found with a real Chrome in Phase B): with no-referrer, browsers serialize the Origin of a form POST as
+    // "null"; the CSRF layer rejected every real form submission while the in-process test browser sent the real origin
+    const { h, origin } = app();
+    const b = new TestBrowser(h.app, { origin });
+    await b.get('/entrar');
+    const real = await b.post('/entrar', {}, { headers: { origin: 'null', 'sec-fetch-site': 'same-origin', 'sec-fetch-mode': 'navigate' } });
+    expect(real.status).toBe(200);
+    expect((await b.post('/entrar', {}, { headers: { origin: 'null', 'sec-fetch-site': 'cross-site' } })).status).toBe(403);   // sandboxed / cross-site
+    expect((await b.post('/entrar', {}, { headers: { origin: 'null', 'sec-fetch-site': 'same-site' } })).status).toBe(403);
+    const noSite = new TestBrowser(h.app, { origin, bare: true });                                                       // no Sec-Fetch-Site at all
+    await noSite.get('/entrar');
+    expect((await noSite.post('/entrar', {}, { headers: { origin: 'null' } })).status).toBe(403);
+    expect((await b.post('/entrar', { _csrf: 'x'.repeat(32) }, { headers: { origin: 'null', 'sec-fetch-site': 'same-origin' } })).status).toBe(403);   // token still checked
+  });
+
   it('a request without any flow cookie has no valid token', async () => {
     const { h, origin } = app();
     const b = new TestBrowser(h.app, { origin });

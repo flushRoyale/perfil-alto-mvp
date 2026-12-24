@@ -6,6 +6,7 @@ import { DEV_SIGN_IN_ACTION, lenderDevtools } from './devtools.tsx';
 import { openApplication } from './handlers.ts';
 import { APPLICANT_VIEW, portalRoutes } from './routes/portal.tsx';
 import { MEMO_DOWNLOAD, memoRoutes } from './memo/route.tsx';
+import { portfolioRoutes } from './portfolio/route.tsx';
 import { seedLender } from './seed.ts';
 import { analysisFor } from './underwriting/index.ts';
 import { UnderwritingDashboard } from './underwriting/view.tsx';
@@ -24,6 +25,7 @@ export const manifest: ModuleManifest = {
         return UnderwritingDashboard({ a: analysis, policy, formAction: href(ROUTES.partner.applicant, { applicationId: a.applicationId }), memoHref: q ? `${memo}?${q}` : memo });
       });
       memoRoutes(r, ctx);
+      portfolioRoutes(r, ctx);
     },
   },
   eventHandlers: [openApplication],

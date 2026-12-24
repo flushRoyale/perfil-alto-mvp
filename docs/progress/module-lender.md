@@ -13,6 +13,8 @@ Status: DONE for the MVP scope (2026-12-23): portal, underwriting, credit memo.
   (overridable by `config.modules.lender.policy`).
 - Dashboard on the applicant page (Spanish): recommendation, ratio table vs policy, terms form (GET, nothing stored),
   normal month, stress, monthly statements, balance sheet, collateral, seasonality, history, assumptions.
+- Portfolio view `/p/panel` (risk managers): simulated book of 50 synthetic loans (fixed seed, in memory), each run
+  through the engine, internal risk tiers by DSCR, EL = PD × LGD × EAD with printed assumptions (`portfolio/`).
 - Dev-only portal sign-in (devtools `/m/lender/entrar`).
 - Seed: Banco A core-banking history (Juana 12 on time + paid off; Mario 10 reports, 2 late).
 

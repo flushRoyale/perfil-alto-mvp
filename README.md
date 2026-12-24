@@ -34,6 +34,9 @@ credit memo its committee can read.
    **the 5 Cs**, the financial spread with every assumption written out, ratios against policy with terms, stress test and
    collateral, and a final page with **the consent record and the access log** of the application.
 5. **Access log.** Juana sees each view and the memo download in "Quién vio mis datos", in near real time.
+6. **Portfolio view** (risk manager, `/p/panel`): a *simulated* book of 50 synthetic loans, each run through the same
+   engine, grouped into internal risk tiers by DSCR, with expected loss = PD × LGD × EAD under printed assumptions
+   (2.8% of exposure in the sample). It is internal to the lender and never shown to borrowers.
 
 | Synthetic applicant | Tool's recommendation | Why |
 |---|---|---|
@@ -47,6 +50,7 @@ from data the applicant consented to share. It is shown only to that lender's au
 other lenders. Savings are never shared at all. (Pending counsel: ASFI framing.)
 
 <p align="center"><img src="docs/images/lender-dashboard-ratios.jpg" width="430" alt="Ratios against policy"> <img src="docs/images/borrower-access-log.jpg" width="430" alt="Borrower access log"></p>
+<p align="center"><img src="docs/images/lender-portfolio-panel.jpg" width="700" alt="Simulated portfolio: risk tiers and expected loss"></p>
 
 ## Architecture
 
@@ -107,10 +111,11 @@ npm run dev          # web :3000 · portal :3100 · devtools :3900
    → open the newest application → the dashboard → *Descargar informe de crédito*. Try `?monto=20000` in the terms form.
 5. **Back to the borrower.** *Mis datos* → *Quién vio mis datos* shows Ana's view and the download. Revoke in
    *Mis permisos* with the PIN, and the lender's page turns into a 404.
+6. **Portfolio.** Sign in as *Raúl R.* (risk manager) at `/m/lender/entrar` and open *Panel*.
 
 ## Testing
 
-`npm test` runs the typecheck plus **547 tests** (in-memory PostgreSQL, fake clock, no network): golden vectors for the
+`npm test` runs the typecheck plus **552 tests** (in-memory PostgreSQL, fake clock, no network): golden vectors for the
 underwriting engine worked out by hand, the whole story end to end over HTTP (share with PIN + code → dashboard →
 memo text checked page by page → borrower's access log), row-level-security probes, ledger verification, CSRF, CSP and
 the foundation suites. `npm run check` adds static checks (no inline scripts, tagged SQL only, module boundaries,
@@ -120,13 +125,14 @@ review (dependency changes are escalated by the project conventions).
 
 ## Status / what's next
 
-**Built (MVP, synthetic data):** the five modules above, the underwriting engine and dashboard, the credit memo, and the
+**Built (MVP, synthetic data):** the five modules above, the underwriting engine and dashboard, the credit memo, the
+simulated portfolio view, and the
 Phase A foundation (auth, consent ledger, audit, encryption, mTLS lender API gateway, jobs, notifications).
 
 **Not built yet (designed in `docs/DESIGN.md`):** recording the lender's decision (it must close the consent with a
 ledger record), signup and the identity check with photos, statement uploads and forensics, the income certificate and
 `/verificar`, the staff console, assisted consent requests, data export and account deletion, the lender API endpoints
-beyond the gateway, an optional portfolio view (~50 merchants, risk tiers, expected loss).
+beyond the gateway. (Some portal menu links, such as payment reports, lead to these unbuilt pages.)
 
 **Honest limits:** every person, number and institution record is synthetic; Banco A's name is used only as the pilot
 lender in this simulation, with no relationship or endorsement implied. Legal and regulatory points (consent texts,

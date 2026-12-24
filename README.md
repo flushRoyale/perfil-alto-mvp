@@ -119,9 +119,8 @@ npm run dev          # web :3000 · portal :3100 · devtools :3900
 underwriting engine worked out by hand, the whole story end to end over HTTP (share with PIN + code → dashboard →
 memo text checked page by page → borrower's access log), row-level-security probes, ledger verification, CSRF, CSP and
 the foundation suites. `npm run check` adds static checks (no inline scripts, tagged SQL only, module boundaries,
-Spanish copy rules), a secrets scan and a reviewed dependency audit. *Current state:* the audit step reports advisories
-published after the dependency freeze in dev tooling and node-forge; the fix is a separate PR awaiting the owner's
-review (dependency changes are escalated by the project conventions).
+Spanish copy rules), a secrets scan and a reviewed dependency audit; it passes (no high/critical advisory, none excepted).
+Two moderate hono advisories remain until their fixes meet the two-week dependency-age rule.
 
 ## Status / what's next
 

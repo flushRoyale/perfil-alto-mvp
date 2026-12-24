@@ -6337,10 +6337,11 @@ Every output carries the list of assumptions it used (printed on the dashboard a
   this consent whose actor organization is this lender.
 - **Memo language:** English (§27.6). The dashboard stays in Spanish like the rest of the portal.
 
-### 27.5 Optional: portfolio view
+### 27.5 Portfolio view (built 2026-12-23)
 
-If time allows: `/p/panel` shows ~50 synthetic merchants of Banco A's own book (deterministic generator, synthetic),
-grouped into internal risk tiers by DSCR band, with expected loss = PD × LGD × EAD per tier (assumed PD/LGD, printed).
+`/p/panel` shows ~50 synthetic merchants of Banco A's own book (deterministic generator, synthetic),
+grouped into internal risk tiers by DSCR band, with expected loss = PD × LGD × EAD per tier (assumed PD/LGD, printed). Implementation: `src/modules/lender/portfolio/`
+(generated in memory with a fixed seed, each merchant run through the underwriting engine; no database rows, no data access).
 Internal to the lender; no tier is ever shown to the borrower or to another lender.
 
 ### 27.6 Owner decisions and demo notes

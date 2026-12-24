@@ -122,7 +122,7 @@ npm run dev          # web :3000 · portal :3100 · devtools :3900
 
 ## Testing
 
-`npm test` runs the typecheck plus **563 tests** (in-memory PostgreSQL, fake clock, no network): golden vectors for the
+`npm test` runs the typecheck plus **565 tests** (in-memory PostgreSQL, fake clock, no network): golden vectors for the
 underwriting engine worked out by hand, the whole story end to end over HTTP (share with PIN + code → dashboard →
 memo text checked page by page → borrower's access log, also in English), row-level-security probes, ledger verification, CSRF, CSP and
 the foundation suites. `npm run check` adds static checks (no inline scripts, tagged SQL only, module boundaries,

@@ -15,8 +15,8 @@
    - the 10 merge commits made with `gh pr merge` (PRs #1–#10) carry the owner's university e-mail as author; later
      merges use the GitHub noreply address. Options: accept, or rewrite those commits (force-push, owner's call), and
      turn on GitHub "Keep my email addresses private";
-   - Banco A is a real bank used as the simulated pilot lender; the README states no relationship is implied, but
-     consider permission or a fictional name before publishing.
+   - the pilot lender is now the fictional "Banco A" (renamed 2026-12-24); commits before the rename still mention the
+     real bank's name in their diffs (only a history rewrite would remove that).
    - Manual scan done: no keys (secrets scan OK), only synthetic names, phones (+59170000xxx) and `.example` e-mails.
 
 ## How to run the demo

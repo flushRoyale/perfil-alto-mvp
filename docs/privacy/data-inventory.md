@@ -18,7 +18,7 @@ static checks refuse the forbidden-attribute words (`FORBIDDEN_ATTRIBUTE_WORD`, 
 
 ## Control plane (`control`)
 
-Migrations hash `13be837124d0` · 34 tables · 362 columns.
+Migrations hash `a1d5fb45e4ef` · 34 tables · 362 columns.
 
 ### `access_review_items`
 
@@ -622,7 +622,7 @@ org user passkeys (the only org login)
 
 ## BO-B data plane (`bo_b`, every data plane uses the same schema)
 
-Migrations hash `f23909e8f150` · 91 tables · 1028 columns.
+Migrations hash `42cfd640df69` · 91 tables · 1028 columns.
 
 ### `audit_events`
 

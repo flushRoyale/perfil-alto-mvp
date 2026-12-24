@@ -62,7 +62,7 @@ export function portalRoutes(r: RouteBuilder, ctx: ModuleContext, extra?: Applic
         <h1>{H.title}</h1>
         <p>{H.intro}</p>
         {rows.length === 0 ? <p>{H.none}</p> : (
-          <table class="inbox">
+          <table class="table inbox">
             <thead><tr><th>{H.ref}</th><th>{H.opened}</th><th>{H.permission}</th><th>{H.status}</th><th></th></tr></thead>
             <tbody>{rows.map((x) => {
               const effective = x.consent_status === 'active' && x.expires_at > now;

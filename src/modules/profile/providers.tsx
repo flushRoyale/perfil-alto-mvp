@@ -44,7 +44,7 @@ export const incomeProvider: ScopedDataProvider = {
           <p>{P.typical}: <strong><Money centavos={j.summary.median_centavos} /></strong> · {P.months}: {j.summary.months_used}
             {j.summary.excluded_shock_months.length ? ` · ${P.excluded}: ${j.summary.excluded_shock_months.map(formatMonthEs).join(', ')}` : ''}</p>
         ) : null}
-        <table><tbody>{j.months.map((m) => (
+        <table class="table figures"><tbody>{j.months.map((m) => (
           <tr><td>{formatMonthEs(m.month)}</td><td><Money centavos={m.centavos} /></td>
             <td><TierBadge tier={m.tier} evidence={m.evidence === 'document_attached' ? 'document_attached' : null} at={m.verified_at ? new Date(m.verified_at) : null} />
               {m.shock_period ? ` · ${COPY_ES.profile.shockMonth}` : ''}</td></tr>
@@ -76,7 +76,7 @@ export const obligationsProvider: ScopedDataProvider = {
       <section class="card section-obligations">
         <h2>{P.debts}</h2>
         {j.items.length === 0 ? <p>{COPY_ES.profile.debtsNone}</p> : (
-          <table><tbody>{j.items.map((o) => (
+          <table class="table figures"><tbody>{j.items.map((o) => (
             <tr><td>{COPY_ES.kinds[o.kind as keyof typeof COPY_ES.kinds] ?? o.kind}</td><td><Money centavos={o.monthly_equivalent_centavos} /> {COPY_ES.profile.perMonth}</td>
               <td><TierBadge tier={o.tier} at={o.verified_at ? new Date(o.verified_at) : null} /></td></tr>
           ))}</tbody></table>
@@ -112,7 +112,7 @@ export const essentialsProvider: ScopedDataProvider = {
       <section class="card section-essentials">
         <h2>{P.essentials} <TierBadge tier="self_reported" /></h2>
         <p>{COPY_ES.profile.household}: {j.household_size} · {COPY_ES.housing[j.housing_mode as keyof typeof COPY_ES.housing] ?? j.housing_mode}</p>
-        <table><tbody>{(Object.keys(j.amounts_centavos) as (keyof typeof j.amounts_centavos)[]).map((k) => (
+        <table class="table figures"><tbody>{(Object.keys(j.amounts_centavos) as (keyof typeof j.amounts_centavos)[]).map((k) => (
           <tr><td>{COPY_ES.amounts[k]}</td><td><Money centavos={j.amounts_centavos[k]} /></td></tr>
         ))}</tbody></table>
         <p>{P.monthlyTotal}: <strong><Money centavos={total} /></strong></p>
@@ -151,7 +151,7 @@ export const businessProvider: ScopedDataProvider = {
           {j.years_operating !== null ? ` · ${P.years}: ${j.years_operating}` : ''}{j.gremio ? ` · ${P.gremio}: ${j.gremio.name}` : ''}</p>
         {j.costs_month ? <p>{COPY_ES.profile.costs}: <Money centavos={j.costs_month.value_centavos} /></p> : null}
         {j.assets.length ? (
-          <table><tbody>{j.assets.map((a) => (
+          <table class="table figures"><tbody>{j.assets.map((a) => (
             <tr><td>{COPY_ES.assetKinds[a.kind as keyof typeof COPY_ES.assetKinds] ?? a.kind}</td><td>{a.description}</td><td><Money centavos={a.value_centavos} /></td></tr>
           ))}</tbody></table>
         ) : null}

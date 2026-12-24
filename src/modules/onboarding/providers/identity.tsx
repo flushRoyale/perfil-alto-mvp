@@ -29,7 +29,7 @@ export const identityProvider: ScopedDataProvider = {
     return (
       <section class="card section-identity">
         <h2>{COPY_ES.portal.identityTitle}</h2>
-        <dl>
+        <dl class="kv">
           <dt>{COPY_ES.portal.fullName}</dt><dd>{j.full_name.value} <TierBadge tier="verified" at={at} /></dd>
           <dt>{COPY_ES.portal.ci}</dt><dd>{ci} <TierBadge tier="verified" at={at} /></dd>
           <dt>{COPY_ES.portal.verifiedAt}</dt><dd><DateTime at={at} /></dd>

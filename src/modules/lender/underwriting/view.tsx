@@ -30,8 +30,15 @@ export function UnderwritingDashboard(p: { a: Analysis; policy: CreditPolicy; fo
         {p.memoHref ? <p><a class="button" href={p.memoHref}>{U.memo}</a></p> : null}
       </div>
 
+      <div class="kpis">
+        <div class="kpi"><span>{U.installment}</span><strong><Money centavos={a.terms.installmentCentavos} /></strong></div>
+        <div class="kpi"><span>{U.ratioNames.DSCR}</span><strong>{ratioValue(a.ratios.find((r) => r.code === 'DSCR') ?? { value: null, unit: 'milli' }, 'es')}</strong></div>
+        <div class="kpi"><span>{U.freeCash}</span><strong><MaybeMoney c={a.normal.freeCashCentavos} /></strong></div>
+        <div class="kpi"><span>{U.maxAmount}</span><strong><Money centavos={a.capacity.maxAmountCentavos} /></strong></div>
+      </div>
+
       <h3>{U.ratios}</h3>
-      <table class="ratios">
+      <table class="table figures ratios">
         <thead><tr><th>{U.indicator}</th><th>{U.value}</th><th>{U.policy}</th><th>{U.result}</th></tr></thead>
         <tbody>{a.ratios.map((r) => (
           <tr class={`ratio-${r.status}`}><td>{U.ratioNames[r.code]}</td><td>{ratioValue(r, 'es')}</td><td>{ratioThreshold(r, 'es')}</td>
@@ -42,12 +49,12 @@ export function UnderwritingDashboard(p: { a: Analysis; policy: CreditPolicy; fo
 
       <h3>{U.terms}</h3>
       <form method="get" action={p.formAction} class="terms">
-        <label for="monto">{U.termsAmount}</label>
-        <input id="monto" name="monto" inputmode="numeric" pattern="[0-9]{3,6}" value={String(Math.round(a.terms.amountCentavos / 100))} />
-        <label for="plazo">{U.termsTerm}</label>
-        <input id="plazo" name="plazo" inputmode="numeric" pattern="[0-9]{1,2}" value={String(a.terms.termMonths)} />
-        <label for="tasa">{U.termsRate}</label>
-        <input id="tasa" name="tasa" inputmode="decimal" pattern="[0-9]{1,2}(\.[0-9]{1,2})?" value={String(a.terms.annualRatePpm / 10_000)} />
+        <div class="field"><label for="monto">{U.termsAmount}</label>
+          <input id="monto" name="monto" inputmode="numeric" pattern="[0-9]{3,6}" value={String(Math.round(a.terms.amountCentavos / 100))} /></div>
+        <div class="field"><label for="plazo">{U.termsTerm}</label>
+          <input id="plazo" name="plazo" inputmode="numeric" pattern="[0-9]{1,2}" value={String(a.terms.termMonths)} /></div>
+        <div class="field"><label for="tasa">{U.termsRate}</label>
+          <input id="tasa" name="tasa" inputmode="decimal" pattern="[0-9]{1,2}(\.[0-9]{1,2})?" value={String(a.terms.annualRatePpm / 10_000)} /></div>
         <button type="submit" class="secondary">{U.recalc}</button>
       </form>
       <p>{U.installment}: <strong><Money centavos={a.terms.installmentCentavos} /></strong> · {U.totalRepaid}: <Money centavos={a.terms.totalRepaidCentavos} /></p>
@@ -55,7 +62,7 @@ export function UnderwritingDashboard(p: { a: Analysis; policy: CreditPolicy; fo
 
       <h3>{U.normal}</h3>
       <p class="hint">{U.normalHint}</p>
-      <table class="normal"><tbody>
+      <table class="table figures normal"><tbody>
         <tr><td>{U.sales}</td><td><Money centavos={a.normal.salesCentavos} /></td></tr>
         <tr><td>{U.costs} ({pctText(a.normal.costRatioBps, 'es')})</td><td><Money centavos={a.normal.costsCentavos} /></td></tr>
         <tr><td>{U.netBusiness}</td><td><Money centavos={a.normal.netBusinessCentavos} /></td></tr>
@@ -69,17 +76,17 @@ export function UnderwritingDashboard(p: { a: Analysis; policy: CreditPolicy; fo
         {' '}· DSCR {a.stress.dscrMilli === null ? '—' : (a.stress.dscrMilli / 1000).toFixed(2).replace('.', ',')}</p>
 
       <h3>{U.statements}</h3>
-      <table class="statements">
+      <div class="table-wrap"><table class="table figures statements">
         <thead><tr><th>{U.month}</th><th>{U.sales}</th><th>{U.costs}</th><th>{U.netBusiness}</th><th>{U.household}</th><th>{U.debts}</th><th>{U.freeCash}</th><th>{U.netCash}</th></tr></thead>
         <tbody>{a.statements.map((m) => (
           <tr class={m.shock ? 'shock' : ''}><td>{formatMonthEs(m.month)}{m.shock ? ` (${U.shock})` : ''}</td><td><Money centavos={m.salesCentavos} /></td>
             <td><Money centavos={m.costsCentavos} /></td><td><Money centavos={m.netBusinessCentavos} /></td><td><MaybeMoney c={m.householdCentavos} /></td>
             <td><Money centavos={m.debtServiceCentavos} /></td><td><MaybeMoney c={m.freeCashCentavos} /></td><td><MaybeMoney c={m.netCashCentavos} /></td></tr>
         ))}</tbody>
-      </table>
+      </table></div>
 
       <h3>{U.balance}</h3>
-      <table class="balance"><tbody>
+      <table class="table figures balance"><tbody>
         {a.balanceSheet.assets.map((x) => <tr><td>{U.assets}: {x.description}</td><td><Money centavos={x.valueCentavos} /></td></tr>)}
         {a.balanceSheet.liabilities.map((x) => <tr><td>{U.liabilities}: {COPY_KIND[x.kind] ?? x.kind}</td><td><Money centavos={x.balanceCentavos} /></td></tr>)}
         <tr><td><strong>{U.equity}</strong></td><td><strong><Money centavos={a.balanceSheet.equityCentavos} /></strong></td></tr>

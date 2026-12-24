@@ -20,12 +20,14 @@ export function portfolioRoutes(r: RouteBuilder, _ctx: ModuleContext): void {
       <LayoutPartner c={c} title={B.title}>
         <h1>{B.title}</h1>
         <p class="hint">{B.note} {B.internal}</p>
-        <section class="card">
-          <p>{B.loans}: <strong>{book.totals.loans}</strong> · {B.ead}: <strong><Money centavos={book.totals.eadCentavos} /></strong> · {B.el}:{' '}
-            <strong><Money centavos={book.totals.elCentavos} /></strong> ({pctText(book.totals.elBps, 'es')} {B.elShare})</p>
-        </section>
+        <div class="kpis">
+          <div class="kpi"><span>{B.loans}</span><strong>{book.totals.loans}</strong></div>
+          <div class="kpi"><span>{B.ead}</span><strong><Money centavos={book.totals.eadCentavos} /></strong></div>
+          <div class="kpi"><span>{B.el}</span><strong><Money centavos={book.totals.elCentavos} /></strong></div>
+          <div class="kpi"><span>{B.el} ({B.elShare})</span><strong>{pctText(book.totals.elBps, 'es')}</strong></div>
+        </div>
         <h2>{B.byTier}</h2>
-        <table class="tiers">
+        <table class="table figures tiers">
           <thead><tr><th>{B.tier}</th><th>{B.loans}</th><th>{B.ead}</th><th>{B.avgDscr}</th><th>{B.pd}</th><th>{B.el}</th></tr></thead>
           <tbody>{book.tiers.map((t) => (
             <tr><td>{B.tiers[t.tier]}</td><td>{t.loans}</td><td><Money centavos={t.eadCentavos} /></td><td>{dscr(t.avgDscrMilli)}</td>
@@ -35,13 +37,13 @@ export function portfolioRoutes(r: RouteBuilder, _ctx: ModuleContext): void {
         <h2>{B.assumptions}</h2>
         <ul class="list">{[B.a1, B.a2, B.a3, B.a4, B.a5].map((x) => <li>{x}</li>)}</ul>
         <h2>{B.all}</h2>
-        <table class="book">
+        <div class="table-wrap"><table class="table figures book">
           <thead><tr><th>{B.ref}</th><th>{B.business}</th><th>{B.balance}</th><th>{B.term}</th><th>DSCR</th><th>{B.guarantee}</th><th>{B.tier}</th><th>{B.el}</th></tr></thead>
           <tbody>{book.loans.map((l) => (
             <tr><td>{l.loanRef}</td><td>{BUSINESS[l.business] ?? l.business}</td><td><Money centavos={l.eadCentavos} /></td><td>{l.monthsLeft}</td>
               <td>{dscr(l.dscrMilli)}</td><td>{l.secured ? B.yes : B.no}</td><td>{B.tiers[l.tier]}</td><td><Money centavos={l.elCentavos} /></td></tr>
           ))}</tbody>
-        </table>
+        </table></div>
       </LayoutPartner>
     ));
   });

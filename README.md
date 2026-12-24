@@ -58,7 +58,7 @@ other lenders. Savings are never shared at all. (Pending counsel: ASFI framing.)
  borrower phone ──► web  :3000  (Hono JSX, server-rendered, works without JS, PWA)        ┐
  lender staff   ──► partner :3100 (portal: inbox, underwriting dashboard, credit memo)    │  one Node 24 process,
  Perfil Alto    ──► console :3200 (127.0.0.1)                                             │  TypeScript strict,
- Banco A core  ──► api :8443  (mTLS, RFC 9421 signed requests, consent-bound tokens)     │  8 modules behind
+ Banco A core   ──► api :8443  (mTLS, RFC 9421 signed requests, consent-bound tokens)     │  8 modules behind
  developer      ──► devtools :3900 (dev only: message outbox, app clock, personas)        ┘  frozen contracts
                          │
         PGlite = PostgreSQL 18 in-process (WASM): row-level security on every table,
@@ -134,8 +134,7 @@ ledger record), signup and the identity check with photos, statement uploads and
 `/verificar`, the staff console, assisted consent requests, data export and account deletion, the lender API endpoints
 beyond the gateway. (Some portal menu links, such as payment reports, lead to these unbuilt pages.)
 
-**Honest limits:** every person, number and institution record is synthetic; Banco A's name is used only as the pilot
-lender in this simulation, with no relationship or endorsement implied. Legal and regulatory points (consent texts,
+**Honest limits:** every person, number and institution record is synthetic; "Banco A" is a fictional lender. Legal and regulatory points (consent texts,
 the no-score framing, ASFI rules) are **pending counsel**. Not security-audited; not deployed.
 
 ---

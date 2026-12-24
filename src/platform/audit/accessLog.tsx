@@ -5,7 +5,7 @@ import type { AccessLogEntry, AccessLogService, Tx } from '../../contracts/platf
 import type { View } from '../../contracts/module.ts';
 import type { ActorType, PurposeCode, ScopeType } from '../../contracts/vocab.ts';
 import { sql } from '../db/sql.ts';
-import { formatDateEs, formatDateTimeEs, formatTimeEs } from '../i18n/es.ts';
+import { formatDate, formatDateTime, formatTime, joinList, pick, registerStoredText, storedText } from '../i18n/index.ts';
 import type { ActionRegistry } from './registry.ts';
 
 export const SCOPE_PHRASE_ES: { readonly [S in ScopeType]: string } = {
@@ -24,33 +24,59 @@ const DEFAULT_DATA_ACCESS_ES = '{actor} vio {scopes} · {when} · Para: {purpose
 const DEFAULT_ES = '{actor} · {when}';
 export const EMPTY_ACCESS_LOG_ES = 'Todavía nadie vio tus datos.';
 
+// English display (DESIGN §27.7). The audit rows store no text; lines are built at read time in the request language.
+const SCOPE_PHRASE_EN: { readonly [S in ScopeType]: string } = {
+  identity: 'your identity', income: 'your income', obligations: 'your debts', essentials: 'your household expenses',
+  business: 'your business', ceiling: 'your safe maximum payment', certificate: 'your income letter',
+};
+const PURPOSE_PHRASE_EN: { readonly [P in PurposeCode]: string } = {
+  loan_evaluation: 'to assess your loan application', repayment_reporting: 'to report how you repay your loan',
+  rebuild_referral: 'the "Improve my profile" plan', bancoa_data_pull: 'to build your verified profile',
+};
+const ACTOR_DEFAULT_EN: { readonly [A in ActorType]: string } = {
+  borrower: 'You', lender_user: 'The lender', api_client: 'The lender (system)', staff: 'Perfil Alto staff',
+  promoter: 'Your promoter', public: 'Someone', system: 'Perfil Alto',
+};
+for (const [es, en] of [
+  [DEFAULT_DATA_ACCESS_ES, '{actor} viewed {scopes} · {when} · Purpose: {purpose}'],
+  ['Tu cuenta se bloqueó por varios intentos con un PIN equivocado · {when}', 'Your account was locked after several wrong PIN attempts · {when}'],
+  ['Se agregó un teléfono nuevo a tu cuenta · {when}. ¿No fuiste tú? Avísanos.', 'A new phone was added to your account · {when}. Not you? Tell us.'],
+  ['Cambiaste tu PIN · {when}', 'You changed your PIN · {when}'],
+  ['Cambiaste el número de tu cuenta · {when}', 'You changed your account phone number · {when}'],
+  ['Recuperaste tu cuenta · {when}', 'You recovered your account · {when}'],
+  ['Registraste tu huella para entrar desde este teléfono · {when}', 'You registered your fingerprint to sign in from this phone · {when}'],
+  ['{actor} vio {scopes} · {when} · motivo: revisión de verificación', '{actor} viewed {scopes} · {when} · reason: verification review'],
+  ['{actor} intentó ver tus datos, pero tu permiso ya no estaba activo · {when}', '{actor} tried to view your data, but your permission was no longer active · {when}'],
+] as const) registerStoredText(es, en);
+
 /** "a", "a y b", "a, b y c". */
 export function joinEs(items: readonly string[]): string {
   if (items.length <= 1) return items[0] ?? '';
   return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1] as string}`;
 }
 
-function scopesEs(tokens: readonly string[]): string {
+function scopesText(tokens: readonly string[]): string {
   const types = [...new Set(tokens.map((t) => t.split(':')[0] as ScopeType))];
-  return joinEs(types.map((t) => SCOPE_PHRASE_ES[t]).filter(Boolean));
+  const phrases = pick(SCOPE_PHRASE_ES, SCOPE_PHRASE_EN);
+  return joinList(types.map((t) => phrases[t]).filter(Boolean));
 }
 
 export function createAccessLogService(o: { registry: ActionRegistry }): AccessLogService {
   function lineOf(e: AccessLogEntry): string {
     const def = o.registry.get(e.action);
-    let text = def?.borrowerTextEs ?? (def?.category === 'data_access' ? DEFAULT_DATA_ACCESS_ES : DEFAULT_ES);
-    if (!e.purposeCode) text = text.replace(/ · Para: \{purpose\}/, '');
+    let text = storedText(def?.borrowerTextEs ?? (def?.category === 'data_access' ? DEFAULT_DATA_ACCESS_ES : DEFAULT_ES));
+    if (!e.purposeCode) text = text.replace(/ · (Para|Purpose): \{purpose\}/, '');
     const vars: Record<string, string> = {
-      actor: e.actorLabel || ACTOR_DEFAULT_ES[e.actorType],
-      scopes: scopesEs(e.dataScopes) || 'tus datos',
-      when: formatDateTimeEs(e.occurredAt), date: formatDateEs(e.occurredAt), time: formatTimeEs(e.occurredAt),
-      purpose: e.purposeCode ? PURPOSE_PHRASE_ES[e.purposeCode] : '',
+      actor: e.actorLabel || pick(ACTOR_DEFAULT_ES, ACTOR_DEFAULT_EN)[e.actorType],
+      scopes: scopesText(e.dataScopes) || pick('tus datos', 'your data'),
+      when: formatDateTime(e.occurredAt), date: formatDate(e.occurredAt), time: formatTime(e.occurredAt),
+      purpose: e.purposeCode ? pick(PURPOSE_PHRASE_ES, PURPOSE_PHRASE_EN)[e.purposeCode] : '',
     };
     return text.replace(/\{(actor|scopes|when|date|time|purpose)\}/g, (_m, k: string) => vars[k] ?? '');
   }
 
   const toLines: AccessLogService['toLines'] = (entries) =>
-    entries.map((e) => ({ seq: e.seq, dayEs: formatDateEs(e.occurredAt), lineEs: lineOf(e) }));
+    entries.map((e) => ({ seq: e.seq, dayEs: formatDate(e.occurredAt), lineEs: lineOf(e) }));
 
   return {
     async list(tx: Tx, opts) {
@@ -69,7 +95,7 @@ export function createAccessLogService(o: { registry: ActionRegistry }): AccessL
     toLines,
 
     render(entries): View {
-      if (entries.length === 0) return <p class="access-log-empty">{EMPTY_ACCESS_LOG_ES}</p>;
+      if (entries.length === 0) return <p class="access-log-empty">{pick(EMPTY_ACCESS_LOG_ES, 'Nobody has viewed your data yet.')}</p>;
       const groups: { dayEs: string; lines: { seq: number; lineEs: string }[] }[] = [];
       for (const l of toLines(entries)) {
         const last = groups[groups.length - 1];

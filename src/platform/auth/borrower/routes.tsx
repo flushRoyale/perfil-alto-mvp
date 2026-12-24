@@ -9,7 +9,7 @@ import { COOKIES, clearCookie } from '../../http/cookies.ts';
 import { FLOW_COOKIES, rotateFlow } from '../../http/flow.ts';
 import { renderPage } from '../../http/views.tsx';
 import { LayoutFor } from '../../ui/layouts.tsx';
-import { BUTTONS_ES } from '../../i18n/es.ts';
+import { BUTTONS, localized } from '../../i18n/index.ts';
 import { v } from '../../validation/index.ts';
 import { authClaims, systemClaims, type BorrowerAuthDeps } from './deps.ts';
 import { deviceHashOf, readDeviceSecret } from './sessions.ts';
@@ -20,6 +20,12 @@ export const LOGOUT_COPY_ES = {
   forgotten: 'Olvidamos este teléfono. Para entrar otra vez te pediremos un código.',
   login: 'Entrar otra vez',
 } as const;
+const LOGOUT_COPY = localized(LOGOUT_COPY_ES, {
+  done: 'You signed out. None of your data stays on this phone.',
+  forgetHint: 'If this phone is shared, you can forget it. Next time you will sign in with a code.',
+  forgotten: 'We forgot this phone. To sign in again we will ask for a code.',
+  login: 'Sign in again',
+});
 
 /** Revokes every binding of this browser's device cookie (all borrowers on it) and their sessions and passkeys. */
 export async function forgetDevice(d: BorrowerAuthDeps, c: Context<AppEnv>): Promise<number> {
@@ -61,17 +67,17 @@ export function registerBorrowerRoutes(r: RouteBuilder, d: BorrowerAuthDeps): vo
     // a fresh pre-auth flow binds the CSRF token of the optional "Olvidar este teléfono" form
     rotateFlow(c, FLOW_COOKIES.web!, (x) => d.kms().hmac('session', x));
     const res = await renderPage(c, (
-      <LayoutFor c={c} title={LOGOUT_COPY_ES.done} bare>
-        <h1>{forget ? LOGOUT_COPY_ES.forgotten : LOGOUT_COPY_ES.done}</h1>
+      <LayoutFor c={c} title={LOGOUT_COPY.done} bare>
+        <h1>{forget ? LOGOUT_COPY.forgotten : LOGOUT_COPY.done}</h1>
         {forget ? null : (
           <form method="post" action={ROUTES.web.logout.path}>
             <input type="hidden" name="_csrf" value={c.var.csrfToken ?? ''} />
             <input type="hidden" name="olvidar" value="1" />
-            <p>{LOGOUT_COPY_ES.forgetHint}</p>
-            <button type="submit" class="secondary">{BUTTONS_ES.forgetPhone}</button>
+            <p>{LOGOUT_COPY.forgetHint}</p>
+            <button type="submit" class="secondary">{BUTTONS.forgetPhone}</button>
           </form>
         )}
-        <p><a href={ROUTES.web.login.path}>{LOGOUT_COPY_ES.login}</a></p>
+        <p><a href={ROUTES.web.login.path}>{LOGOUT_COPY.login}</a></p>
       </LayoutFor>
     ));
     res.headers.set('Clear-Site-Data', '"cache", "storage"');

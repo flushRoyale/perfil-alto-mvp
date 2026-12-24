@@ -6346,5 +6346,27 @@ Internal to the lender; no tier is ever shown to the borrower or to another lend
 
 ### 27.6 Owner decisions and demo notes
 
-- Memo language: **English** (decided by the owner 2026-12-23); the borrower UI and the portal stay in Spanish.
+- Memo language: **English** (decided by the owner 2026-12-23). The borrower UI and the portal are Spanish by default
+  and have an English display mode since 2026-12-25 (§27.7).
 - The demo needs the dev clock advanced 24 h after Juana logs in on a new browser (new-device cooling-off, §6.1).
+
+### 27.7 Display language: Spanish and English (owner decision, 2026-12-25)
+
+The product language is Spanish (Bolivian borrowers and loan officers). The owner presents the MVP to English-speaking
+readers, so every page has an **ES / EN switch** in the header.
+
+- **Resolution:** the cookie `__Host-pa_lang` (set by the switch, 400 days) > the browser's `Accept-Language` (first
+  supported tag by q) > Spanish. `GET ?lang=es|en` stores the choice and redirects (303) to the same URL without the
+  parameter, so route query schemas stay strict. The switch link is relative (`?lang=en` plus the current query), so a
+  403 and a 404 page stay byte-identical (§19.7). Web and partner listeners only; the API and devtools are unchanged.
+- **Mechanism:** `languageMiddleware` runs each request inside an AsyncLocalStorage (`src/platform/i18n/lang.ts`). Copy
+  objects made with `localized(COPY_ES, COPY_EN)` read the request's side on every property access, also through
+  module-level references to nested objects. Each module keeps `copy.es.ts` (the source, linted) and adds `copy.en.ts`
+  (same keys, enforced by the `Twin<>` type and a test); pages import `COPY` from `copy.ts`. Shared vocabulary and
+  formats: `src/platform/i18n/index.ts` (English money `Bs 1,250.50`, dates `12 Oct 2026`, months `May 2026`).
+- **Stays Spanish whatever the request language:** WhatsApp and SMS texts, the consent legal text (shown in Spanish
+  with a note), every stored text (ledger purpose, step-up summary, audit rows), the devtools and the console. A stored
+  Spanish text with a registered English display (`registerStoredText`, e.g. the step-up summary and access-log
+  templates) is shown in English by `storedText()`. The credit memo is always English.
+- Pending: a translated consent legal text needs counsel (pending counsel); until then the binding text is Spanish.
+

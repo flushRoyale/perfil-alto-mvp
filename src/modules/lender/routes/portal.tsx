@@ -13,13 +13,13 @@ import type { ApplicationStatus, ScopeType } from '../../../contracts/vocab.ts';
 import { sql } from '../../../platform/db/sql.ts';
 import { validated } from '../../../platform/http/context.ts';
 import { renderPage } from '../../../platform/http/views.tsx';
-import { formatDateEs } from '../../../platform/i18n/es.ts';
+import { formatDate } from '../../../platform/i18n/index.ts';
 import { LayoutPartner } from '../../../platform/ui/index.ts';
 import { v } from '../../../platform/validation/index.ts';
-import { COPY_ES } from '../copy.es.ts';
+import { COPY } from '../copy.ts';
 
-const H = COPY_ES.home;
-const A = COPY_ES.applicant;
+const H = COPY.home;
+const A = COPY.applicant;
 export const APPLICANT_VIEW = 'lender.portal.applicant.view';
 const SECTION_ORDER: readonly ScopeType[] = ['identity', 'business', 'income', 'obligations', 'essentials'];
 
@@ -67,8 +67,8 @@ export function portalRoutes(r: RouteBuilder, ctx: ModuleContext, extra?: Applic
             <tbody>{rows.map((x) => {
               const effective = x.consent_status === 'active' && x.expires_at > now;
               return (
-                <tr><td>{x.application_ref}</td><td>{formatDateEs(x.opened_at)}</td>
-                  <td>{effective ? `${H.active} ${formatDateEs(x.expires_at)}` : H.ended}</td><td>{H.statuses[x.status]}</td>
+                <tr><td>{x.application_ref}</td><td>{formatDate(x.opened_at)}</td>
+                  <td>{effective ? `${H.active} ${formatDate(x.expires_at)}` : H.ended}</td><td>{H.statuses[x.status]}</td>
                   <td>{effective ? <a class="button" href={href(ROUTES.partner.applicant, { applicationId: x.id })}>{H.open}</a> : null}</td></tr>
               );
             })}</tbody>
@@ -96,7 +96,7 @@ export function portalRoutes(r: RouteBuilder, ctx: ModuleContext, extra?: Applic
       return renderPage(c, (
         <LayoutPartner c={c} title={`${A.title} ${a.applicationRef}`}>
           <h1>{A.title} {a.applicationRef}</h1>
-          <p>{branch ? `${branch} · ` : ''}{A.until} {formatDateEs(a.consentExpiresAt)} · {A.origin}: {A.origins[app.origin]}</p>
+          <p>{branch ? `${branch} · ` : ''}{A.until} {formatDate(a.consentExpiresAt)} · {A.origin}: {A.origins[app.origin]}</p>
           <p class="hint">{A.logged}</p>
           <div class="sections">{blocks}</div>
           {more as never}

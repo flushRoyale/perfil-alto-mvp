@@ -11,6 +11,7 @@ import { seedLender } from './seed.ts';
 import { analysisFor } from './underwriting/index.ts';
 import { UnderwritingDashboard } from './underwriting/view.tsx';
 import { href, ROUTES } from '../../contracts/routes.ts';
+import { MEMO_DOWNLOAD_TEXT_ES } from './copy.ts';
 
 export const manifest: ModuleManifest = {
   key: 'lender',
@@ -32,7 +33,7 @@ export const manifest: ModuleManifest = {
   auditActions: [
     { action: APPLICANT_VIEW, category: 'data_access', visibleToBorrower: true, requires: ['subject', 'consent_id', 'data_scopes', 'purpose_code', 'resource'], detailKeys: [] },
     { action: MEMO_DOWNLOAD, category: 'data_access', visibleToBorrower: true, requires: ['subject', 'consent_id', 'data_scopes', 'purpose_code', 'resource'], detailKeys: [],
-      borrowerTextEs: '{actor} descargó un informe de crédito con {scopes} · {when} · Para: {purpose}' },
+      borrowerTextEs: MEMO_DOWNLOAD_TEXT_ES },
     { action: DEV_SIGN_IN_ACTION, category: 'auth', visibleToBorrower: false, requires: ['resource'], detailKeys: ['app'] },
   ],
   seed: seedLender,

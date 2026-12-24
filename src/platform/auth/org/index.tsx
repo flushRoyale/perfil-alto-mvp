@@ -30,6 +30,7 @@ import {
 } from '../webauthn.ts';
 import { actorTypeOf, appForOrgKind, rolesValidFor, sodConflicts, TWO_PERSON_ROLES } from './permissions.ts';
 import { createOrgSession, loadOrgSession, revokeOrgSessions, sessionCookieOf, sysClaims, type OrgAuthDeps } from './sessions.ts';
+import { localized } from '../../i18n/index.ts';
 
 export * from './permissions.ts';
 export { ORG_IDLE_MS, ORG_ABSOLUTE_MS, revokeOrgSessions, type OrgAuthDeps } from './sessions.ts';
@@ -60,6 +61,24 @@ export const ORG_COPY_ES = {
   loginAgain: 'Entrar otra vez',
   travelRefused: 'No pudimos confirmar tu entrada. Avisamos al equipo de seguridad.',
 } as const;
+const ORG_COPY = localized(ORG_COPY_ES, {
+  loginTitle: 'Sign in',
+  loginButton: 'Sign in with a passkey',
+  loginHelp: 'Use the passkey (fingerprint or device PIN) you registered.',
+  loginFailed: 'We could not confirm your passkey. Try again.',
+  reauth: 'Confirm again with your passkey to continue.',
+  entering: 'Signing in…',
+  continue: 'Continue',
+  inviteTitle: 'Activate your account',
+  inviteName: 'Your full name',
+  inviteAup: 'I have read and accept the acceptable use policy.',
+  inviteButton: 'Register my passkey',
+  inviteSecond: 'We recommend registering a second passkey after you sign in.',
+  inviteInvalid: 'This invitation is not valid or has expired. Ask your administrator for a new one.',
+  loggedOut: 'You signed out.',
+  loginAgain: 'Sign in again',
+  travelRefused: 'We could not confirm your sign-in. We told the security team.',
+});
 
 export interface PlatformOrgAuthService extends OrgAuthService {
   /** Creates the invite row + ORG_INVITE e-mail inside a ctl_system tx (after a two-person approval too). */
@@ -240,9 +259,9 @@ export function createOrgAuth(d: OrgAuthDeps): OrgAuth {
     const back = `${orgOriginOf(d, app)}${next ?? homeFor(u.orgKind)}`;
     const to = `${d.origins.web}${ROUTES.web.staffMarker.path}?${new URLSearchParams({ t: token, next: back }).toString()}`;
     return renderPage(c, (
-      <LayoutFor c={c} title={ORG_COPY_ES.entering} bare refreshTo={to}>
-        <h1>{ORG_COPY_ES.entering}</h1>
-        <p><a href={to}>{ORG_COPY_ES.continue}</a></p>
+      <LayoutFor c={c} title={ORG_COPY.entering} bare refreshTo={to}>
+        <h1>{ORG_COPY.entering}</h1>
+        <p><a href={to}>{ORG_COPY.continue}</a></p>
       </LayoutFor>
     ));
   }
@@ -264,16 +283,16 @@ export function createOrgAuth(d: OrgAuthDeps): OrgAuth {
       const opts = await authenticationOptions({ origin: origin(), challenge });
       const reauth = c.req.query('reauth') === '1';
       return renderPage(c, (
-        <LayoutFor c={c} title={ORG_COPY_ES.loginTitle} bare scripts={['/static/js/webauthn.js']}>
-          <h1>{reauth ? ORG_COPY_ES.reauth : ORG_COPY_ES.loginTitle}</h1>
+        <LayoutFor c={c} title={ORG_COPY.loginTitle} bare scripts={['/static/js/webauthn.js']}>
+          <h1>{reauth ? ORG_COPY.reauth : ORG_COPY.loginTitle}</h1>
           <form method="post" action={R.login.path} class="webauthn-login" data-options={optionsAttr(opts)}>
             <input type="hidden" name="_csrf" value={c.var.csrfToken ?? ''} />
             <input type="hidden" name="challenge_id" value={id} />
             <input type="hidden" name="credential" value="" />
             {c.req.query('next') ? <input type="hidden" name="next" value={c.req.query('next')} /> : null}
             {reauth ? <input type="hidden" name="reauth" value="1" /> : null}
-            <p>{ORG_COPY_ES.loginHelp}</p>
-            <button type="submit">{ORG_COPY_ES.loginButton}</button>
+            <p>{ORG_COPY.loginHelp}</p>
+            <button type="submit">{ORG_COPY.loginButton}</button>
           </form>
         </LayoutFor>
       ));
@@ -290,8 +309,8 @@ export function createOrgAuth(d: OrgAuthDeps): OrgAuth {
       const fail = async (reason: string, user?: { id: string; orgId: string; kind: OrgKind }) => {
         await loginFailed(c, app, reason, user);
         return renderPage(c, (
-          <LayoutFor c={c} title={ORG_COPY_ES.loginFailed} bare>
-            <StatusView message={ORG_COPY_ES.loginFailed} homeHref={R.login.path} homeLabel={ORG_COPY_ES.loginAgain} />
+          <LayoutFor c={c} title={ORG_COPY.loginFailed} bare>
+            <StatusView message={ORG_COPY.loginFailed} homeHref={R.login.path} homeLabel={ORG_COPY.loginAgain} />
           </LayoutFor>), 401);
       };
       if (!credId || !sent) return fail('malformed');
@@ -339,8 +358,8 @@ export function createOrgAuth(d: OrgAuthDeps): OrgAuth {
       });
       if (travel.refused) {
         void d.alerts?.raise({ rule: 'A05', severity: 'high', dedupeKey: `travel:${cred.org_user_id}`, subject: { org_user_id: cred.org_user_id } }).catch(() => {});
-        return renderPage(c, (<LayoutFor c={c} title={ORG_COPY_ES.travelRefused} bare>
-          <StatusView message={ORG_COPY_ES.travelRefused} /></LayoutFor>), 403);
+        return renderPage(c, (<LayoutFor c={c} title={ORG_COPY.travelRefused} bare>
+          <StatusView message={ORG_COPY.travelRefused} /></LayoutFor>), 403);
       }
       const next = body.next && NEXT_RE[app].test(body.next) ? body.next : null;
       if (reauth) return c.redirect(next ?? homeFor(cred.kind), 303);
@@ -351,8 +370,8 @@ export function createOrgAuth(d: OrgAuthDeps): OrgAuth {
     const lookupInvite = (c: Context<AppEnv>, token: string) => d.control.db.withRole('ctl_public', { request_id: c.var.requestId }, (tx) =>
       tx.maybeOne<{ invite_id: Uuid; org_id: OrgId; org_kind: OrgKind; email: string; roles: OrgRole[]; branch_id: Uuid | null; expires_at: Date }>(
         sql`SELECT invite_id, org_id, org_kind, email, roles, branch_id, expires_at FROM org_invite_lookup(${sha256(token)})`));
-    const invalidInvite = (c: Context<AppEnv>) => renderPage(c, (<LayoutFor c={c} title={ORG_COPY_ES.inviteInvalid} bare>
-      <StatusView message={ORG_COPY_ES.inviteInvalid} /></LayoutFor>), 404);
+    const invalidInvite = (c: Context<AppEnv>) => renderPage(c, (<LayoutFor c={c} title={ORG_COPY.inviteInvalid} bare>
+      <StatusView message={ORG_COPY.inviteInvalid} /></LayoutFor>), 404);
 
     r.get(R.invite, { guard: 'pre_auth', schema: { params: inviteParams } }, async (c) => {
       const token = c.req.param('token') as string;
@@ -372,17 +391,17 @@ export function createOrgAuth(d: OrgAuthDeps): OrgAuth {
       const opts = await registrationOptions({ rpName: 'Perfil Alto', origin: origin(), userId: Buffer.from(userId.replace(/-/g, ''), 'hex'), userName: inv.email,
         userDisplayName: inv.email, challenge, residentKey: 'required' });
       return renderPage(c, (
-        <LayoutFor c={c} title={ORG_COPY_ES.inviteTitle} bare scripts={['/static/js/webauthn.js']}>
-          <h1>{ORG_COPY_ES.inviteTitle}</h1>
+        <LayoutFor c={c} title={ORG_COPY.inviteTitle} bare scripts={['/static/js/webauthn.js']}>
+          <h1>{ORG_COPY.inviteTitle}</h1>
           <form method="post" action={href(R.invite, { token })} class="webauthn-register" data-options={optionsAttr(opts)}>
             <input type="hidden" name="_csrf" value={c.var.csrfToken ?? ''} />
             <input type="hidden" name="challenge_id" value={id} />
             <input type="hidden" name="credential" value="" />
-            <label for="nombre">{ORG_COPY_ES.inviteName}</label>
+            <label for="nombre">{ORG_COPY.inviteName}</label>
             <input id="nombre" name="nombre" type="text" maxlength={120} required autocomplete="name" />
-            <label><input type="checkbox" name="acepto" value="1" required /> {ORG_COPY_ES.inviteAup}</label>
-            <button type="submit">{ORG_COPY_ES.inviteButton}</button>
-            <p>{ORG_COPY_ES.inviteSecond}</p>
+            <label><input type="checkbox" name="acepto" value="1" required /> {ORG_COPY.inviteAup}</label>
+            <button type="submit">{ORG_COPY.inviteButton}</button>
+            <p>{ORG_COPY.inviteSecond}</p>
           </form>
         </LayoutFor>
       ));
@@ -440,8 +459,8 @@ export function createOrgAuth(d: OrgAuthDeps): OrgAuth {
       }
       clearCookie(c, sessionCookieOf(app), 'Strict');
       const res = await renderPage(c, (
-        <LayoutFor c={c} title={ORG_COPY_ES.loggedOut} bare>
-          <StatusView message={ORG_COPY_ES.loggedOut} homeHref={R.login.path} homeLabel={ORG_COPY_ES.loginAgain} />
+        <LayoutFor c={c} title={ORG_COPY.loggedOut} bare>
+          <StatusView message={ORG_COPY.loggedOut} homeHref={R.login.path} homeLabel={ORG_COPY.loginAgain} />
         </LayoutFor>));
       res.headers.set('Clear-Site-Data', '"cache", "storage"');
       return res;

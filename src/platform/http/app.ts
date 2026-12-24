@@ -1,5 +1,5 @@
 // createApp(kind) (§19.1): one Hono app per listener with the global part of the middleware chain
-//   requestId → hostCheck → secureHeaders → waf-lite → bodyLimit (listener cap) → rateLimit (IP prefix) → session
+//   requestId → hostCheck → secureHeaders → waf-lite → bodyLimit (listener cap) → rateLimit (IP prefix) → language → session
 // and the per-route part added by the RouteBuilder: bodyLimit (route) → csrf → route guard → validation → handler.
 // The api listener adds its gateway chain (mTLS → IP allowlist → signature → token/consent guard) per API route.
 // errorHandler (§19.7) is app.onError; unknown paths get the same 404 page.
@@ -18,6 +18,7 @@ import { clientIp } from '../security/net.ts';
 import { ipRateLimit, MemoryRateLimiter } from '../security/rateLimit.ts';
 import { wafLite } from '../security/wafLite.ts';
 import { connInfo } from './context.ts';
+import { languageMiddleware } from '../i18n/lang.ts';
 import { createErrorHandler } from './errors.tsx';
 import { RouteInventory } from './inventory.ts';
 import { createRouteBuilder, PayloadTooLargeError, type PageGuards } from './routeBuilder.ts';
@@ -102,6 +103,8 @@ export function createApp(o: CreateAppOptions): HttpApp {
   app.use('*', wafLite());
   app.use('*', bodyLimit({ maxSize: LISTENER_BODY_CAP[o.kind], onError: () => { throw new PayloadTooLargeError(); } }));
   app.use('*', ipRateLimit(limiter, ipOf));
+  // 6b. display language (cookie > Accept-Language > es; ?lang= sets it). The api and devtools stay as they are.
+  if (o.kind !== 'api' && o.kind !== 'devtools') app.use('*', languageMiddleware());
   // 7. session (soft load; route guards enforce)
   if (o.session) app.use('*', o.session.middleware);
 

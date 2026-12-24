@@ -19,6 +19,8 @@ export const COOKIES = {
   partnerFlow: '__Host-pp_flow',
   consoleFlow: '__Host-cs_flow',
   devtoolsFlow: '__Host-dt_flow',
+  /** Display language chosen with the ES / EN toggle (DESIGN §27.7), 400 days. Not a secret. */
+  lang: '__Host-pa_lang',
 } as const;
 export type CookieName = (typeof COOKIES)[keyof typeof COOKIES];
 

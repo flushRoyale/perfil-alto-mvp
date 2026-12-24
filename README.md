@@ -21,7 +21,7 @@ credit memo its committee can read.
 
 1. **Merchant profile.** Juana runs a prepared-food stall. Her profile holds 12 months of QR sales verified by Banco A
    (May–June 2026 blockade months flagged, never hidden), her declared business costs, household expenses, debts and
-   business assets. Every value carries its source tier: *Verificado* or *Declarado por ti*.
+   business assets. Every value carries its source tier: *Verificado / Verified* or *Declarado por ti / Self-reported*.
 2. **Consent with a PIN.** She picks what to share with Banco A and confirms with her PIN plus a one-time code on her own
    phone. The consent goes into a hash-chained ledger and she gets an Ed25519-signed receipt. She can revoke with the
    PIN alone, and from then on the lender's page returns 404.
@@ -33,7 +33,7 @@ credit memo its committee can read.
 4. **PDF credit memo** ("Descargar informe de crédito"): five pages in English covering the summary and recommendation,
    **the 5 Cs**, the financial spread with every assumption written out, ratios against policy with terms, stress test and
    collateral, and a final page with **the consent record and the access log** of the application.
-5. **Access log.** Juana sees each view and the memo download in "Quién vio mis datos", in near real time.
+5. **Access log.** Juana sees each view and the memo download in "Quién vio mis datos" ("Who saw my data"), in near real time.
 6. **Portfolio view** (risk manager, `/p/panel`): a *simulated* book of 50 synthetic loans, each run through the same
    engine, grouped into internal risk tiers by DSCR, with expected loss = PD × LGD × EAD under printed assumptions
    (2.8% of exposure in the sample). It is internal to the lender and never shown to borrowers.
@@ -93,6 +93,10 @@ other lenders. Savings are never shared at all. (Pending counsel: ASFI framing.)
 
 ## Run the demo (≈ 5 minutes)
 
+The interface is **Spanish by default** (the real market) with an **ES / EN switch** in the header of every page; a
+browser set to English opens in English. Labels below are given as *Spanish / English*. The WhatsApp texts and the
+consent legal text stay in Spanish; the credit memo is always English.
+
 macOS or Linux with **Node 24 and npm 11** (`.nvmrc`; e.g. `nvm install`). No Docker and no Postgres to install: PGlite
 runs PostgreSQL 18 inside the process.
 
@@ -107,18 +111,20 @@ npm run dev          # web :3000 · portal :3100 · devtools :3900
    http://localhost:3900/outbox, enter the dev PIN from `src/contracts/personas.ts`.
 2. **New-phone safety wait.** The home page says this phone can share from tomorrow. In devtools → *Reloj*, click
    *Adelantar 24h*, then log in again (known phone: PIN only).
-3. **Share.** *Compartir* → review → *Confirmar con mi PIN* → PIN and code → *Compartir ahora* → receipt.
+3. **Share.** *Compartir / Share* → review → *Confirmar con mi PIN / Confirm with my PIN* → PIN and code →
+   *Compartir ahora / Share now* → receipt.
 4. **Lender.** http://localhost:3900/m/lender/entrar → *Entrar como Ana P.* (dev-only sign-in; real staff use passkeys)
-   → open the newest application → the dashboard → *Descargar informe de crédito*. Try `?monto=20000` in the terms form.
-5. **Back to the borrower.** *Mis datos* → *Quién vio mis datos* shows Ana's view and the download. Revoke in
-   *Mis permisos* with the PIN, and the lender's page turns into a 404.
-6. **Portfolio.** Sign in as *Raúl R.* (risk manager) at `/m/lender/entrar` and open *Panel*.
+   → open the newest application → the dashboard → *Descargar informe de crédito / Download credit memo*. Try
+   `?monto=20000` in the terms form.
+5. **Back to the borrower.** *Mis datos / My data* → *Quién vio mis datos / Who saw my data* shows Ana's view and the
+   download. Revoke in *Mis permisos / My permissions* with the PIN, and the lender's page turns into a 404.
+6. **Portfolio.** Sign in as *Raúl R.* (risk manager) at `/m/lender/entrar` and open *Panel / Portfolio*.
 
 ## Testing
 
-`npm test` runs the typecheck plus **552 tests** (in-memory PostgreSQL, fake clock, no network): golden vectors for the
+`npm test` runs the typecheck plus **565 tests** (in-memory PostgreSQL, fake clock, no network): golden vectors for the
 underwriting engine worked out by hand, the whole story end to end over HTTP (share with PIN + code → dashboard →
-memo text checked page by page → borrower's access log), row-level-security probes, ledger verification, CSRF, CSP and
+memo text checked page by page → borrower's access log, also in English), row-level-security probes, ledger verification, CSRF, CSP and
 the foundation suites. `npm run check` adds static checks (no inline scripts, tagged SQL only, module boundaries,
 Spanish copy rules), a secrets scan and a reviewed dependency audit; it passes (no high/critical advisory, none excepted).
 Two moderate hono advisories remain until their fixes meet the two-week dependency-age rule.

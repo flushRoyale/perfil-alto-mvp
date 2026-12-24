@@ -53,6 +53,10 @@ code { font-size: .9em; background: var(--soft); padding: 0 .25em; border-radius
 .nav a[aria-current="page"] { background: rgba(255, 255, 255, .18); font-weight: 600; }
 .who { margin-left: auto; font-size: .95rem; }
 .logout { margin: 0; }
+.brand + .nav + .logout, .brand + .logout { margin-left: auto; }
+.lang-switch { margin-left: auto; display: inline-flex; align-items: center; font-size: .95rem; white-space: nowrap; }
+.who ~ .lang-switch, .logout ~ .lang-switch { margin-left: 0; }
+.lang-switch a, .lang-switch strong { display: inline-flex; align-items: center; min-height: 48px; padding: 0 .4rem; }
 @media (min-width: 48rem) { .nav { flex: 0 1 auto; order: 0; } }
 
 /* footer */

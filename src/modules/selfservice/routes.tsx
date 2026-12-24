@@ -9,15 +9,15 @@ import type { HomeCardProvider, ModuleContext, RouteBuilder } from '../../contra
 import type { Tx } from '../../contracts/platform.ts';
 import { ROUTES } from '../../contracts/routes.ts';
 import { renderPage } from '../../platform/http/views.tsx';
-import { formatDateEs, formatTimeEs } from '../../platform/i18n/es.ts';
+import { formatDate, formatTime } from '../../platform/i18n/index.ts';
 import { Card, LayoutBorrower, LayoutPublic } from '../../platform/ui/index.ts';
 import { v } from '../../platform/validation/index.ts';
-import { COPY_ES } from './copy.es.ts';
+import { COPY } from './copy.ts';
 
-const P = COPY_ES.public;
-const H = COPY_ES.home;
-const D = COPY_ES.myData;
-const L = COPY_ES.log;
+const P = COPY.public;
+const H = COPY.home;
+const D = COPY.myData;
+const L = COPY.log;
 
 /** Every module's home cards, looked up lazily in the registry (no module imports another module's code). */
 async function allHomeCards(): Promise<HomeCardProvider[]> {
@@ -57,7 +57,7 @@ export function selfserviceRoutes(r: RouteBuilder, ctx: ModuleContext): void {
       <LayoutBorrower c={c} title={H.title}>
         <h1>{H.title}</h1>
         {b.device.consentCapableAt > now ? (
-          <p class="notice" role="status">{H.newDevice} {formatDateEs(b.device.consentCapableAt)} {H.at} {formatTimeEs(b.device.consentCapableAt)}.</p>
+          <p class="notice" role="status">{H.newDevice} {formatDate(b.device.consentCapableAt)} {H.at} {formatTime(b.device.consentCapableAt)}.</p>
         ) : null}
         {rendered}
       </LayoutBorrower>
@@ -84,7 +84,7 @@ export function selfserviceRoutes(r: RouteBuilder, ctx: ModuleContext): void {
         <p>{L.intro}</p>
         {entries.length === 0 ? <p>{L.none}</p> : p.accessLog.render(entries)}
         <p role="status" data-poll={`${ROUTES.web.accessLogNew.path}?despues=${last}`} data-interval="10000" data-max="1800000" data-timeout={L.refresh}>{L.watching}</p>
-        <p><a href={ROUTES.web.accessLog.path}>{L.refresh}</a> · <a href={ROUTES.web.consents.path}>{COPY_ES.myData.permissions}</a></p>
+        <p><a href={ROUTES.web.accessLog.path}>{L.refresh}</a> · <a href={ROUTES.web.consents.path}>{COPY.myData.permissions}</a></p>
         <p class="hint">{L.cancelHint}</p>
       </LayoutBorrower>
     ));

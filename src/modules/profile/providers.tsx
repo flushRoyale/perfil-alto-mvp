@@ -5,12 +5,12 @@
 // The business section adds the declared business costs and the business assets (DESIGN §27.3); savings are never shared.
 import type { LenderReadCtx, ScopedDataProvider, ScopedSection } from '../../contracts/module.ts';
 import type { ScopeTier, Tier } from '../../contracts/vocab.ts';
-import { formatMonthEs } from '../../platform/i18n/es.ts';
+import { formatMonth } from '../../platform/i18n/index.ts';
 import { Money, TierBadge } from '../../platform/ui/index.ts';
-import { COPY_ES } from './copy.es.ts';
+import { COPY } from './copy.ts';
 import { readBusiness, readEssentials, readIncomeMonths, readObligations, readSummary } from './readers.ts';
 
-const P = COPY_ES.portal;
+const P = COPY.portal;
 const uniqTiers = (xs: readonly Tier[]): ScopeTier[] => [...new Set(xs)];
 
 // ── income ───────────────────────────────────────────────────────────────────────────────────────────
@@ -42,12 +42,12 @@ export const incomeProvider: ScopedDataProvider = {
         <h2>{P.income}</h2>
         {j.summary ? (
           <p>{P.typical}: <strong><Money centavos={j.summary.median_centavos} /></strong> · {P.months}: {j.summary.months_used}
-            {j.summary.excluded_shock_months.length ? ` · ${P.excluded}: ${j.summary.excluded_shock_months.map(formatMonthEs).join(', ')}` : ''}</p>
+            {j.summary.excluded_shock_months.length ? ` · ${P.excluded}: ${j.summary.excluded_shock_months.map(formatMonth).join(', ')}` : ''}</p>
         ) : null}
         <table class="table figures"><tbody>{j.months.map((m) => (
-          <tr><td>{formatMonthEs(m.month)}</td><td><Money centavos={m.centavos} /></td>
+          <tr><td>{formatMonth(m.month)}</td><td><Money centavos={m.centavos} /></td>
             <td><TierBadge tier={m.tier} evidence={m.evidence === 'document_attached' ? 'document_attached' : null} at={m.verified_at ? new Date(m.verified_at) : null} />
-              {m.shock_period ? ` · ${COPY_ES.profile.shockMonth}` : ''}</td></tr>
+              {m.shock_period ? ` · ${COPY.profile.shockMonth}` : ''}</td></tr>
         ))}</tbody></table>
       </section>
     );
@@ -75,9 +75,9 @@ export const obligationsProvider: ScopedDataProvider = {
     return (
       <section class="card section-obligations">
         <h2>{P.debts}</h2>
-        {j.items.length === 0 ? <p>{COPY_ES.profile.debtsNone}</p> : (
+        {j.items.length === 0 ? <p>{COPY.profile.debtsNone}</p> : (
           <table class="table figures"><tbody>{j.items.map((o) => (
-            <tr><td>{COPY_ES.kinds[o.kind as keyof typeof COPY_ES.kinds] ?? o.kind}</td><td><Money centavos={o.monthly_equivalent_centavos} /> {COPY_ES.profile.perMonth}</td>
+            <tr><td>{COPY.kinds[o.kind as keyof typeof COPY.kinds] ?? o.kind}</td><td><Money centavos={o.monthly_equivalent_centavos} /> {COPY.profile.perMonth}</td>
               <td><TierBadge tier={o.tier} at={o.verified_at ? new Date(o.verified_at) : null} /></td></tr>
           ))}</tbody></table>
         )}
@@ -111,9 +111,9 @@ export const essentialsProvider: ScopedDataProvider = {
     return (
       <section class="card section-essentials">
         <h2>{P.essentials} <TierBadge tier="self_reported" /></h2>
-        <p>{COPY_ES.profile.household}: {j.household_size} · {COPY_ES.housing[j.housing_mode as keyof typeof COPY_ES.housing] ?? j.housing_mode}</p>
+        <p>{COPY.profile.household}: {j.household_size} · {COPY.housing[j.housing_mode as keyof typeof COPY.housing] ?? j.housing_mode}</p>
         <table class="table figures"><tbody>{(Object.keys(j.amounts_centavos) as (keyof typeof j.amounts_centavos)[]).map((k) => (
-          <tr><td>{COPY_ES.amounts[k]}</td><td><Money centavos={j.amounts_centavos[k]} /></td></tr>
+          <tr><td>{COPY.amounts[k]}</td><td><Money centavos={j.amounts_centavos[k]} /></td></tr>
         ))}</tbody></table>
         <p>{P.monthlyTotal}: <strong><Money centavos={total} /></strong></p>
       </section>
@@ -147,12 +147,12 @@ export const businessProvider: ScopedDataProvider = {
     return (
       <section class="card section-business">
         <h2>{P.business} <TierBadge tier="self_reported" /></h2>
-        <p>{COPY_ES.business[j.business_type as keyof typeof COPY_ES.business] ?? j.business_type}
+        <p>{COPY.business[j.business_type as keyof typeof COPY.business] ?? j.business_type}
           {j.years_operating !== null ? ` · ${P.years}: ${j.years_operating}` : ''}{j.gremio ? ` · ${P.gremio}: ${j.gremio.name}` : ''}</p>
-        {j.costs_month ? <p>{COPY_ES.profile.costs}: <Money centavos={j.costs_month.value_centavos} /></p> : null}
+        {j.costs_month ? <p>{COPY.profile.costs}: <Money centavos={j.costs_month.value_centavos} /></p> : null}
         {j.assets.length ? (
           <table class="table figures"><tbody>{j.assets.map((a) => (
-            <tr><td>{COPY_ES.assetKinds[a.kind as keyof typeof COPY_ES.assetKinds] ?? a.kind}</td><td>{a.description}</td><td><Money centavos={a.value_centavos} /></td></tr>
+            <tr><td>{COPY.assetKinds[a.kind as keyof typeof COPY.assetKinds] ?? a.kind}</td><td>{a.description}</td><td><Money centavos={a.value_centavos} /></td></tr>
           ))}</tbody></table>
         ) : null}
       </section>

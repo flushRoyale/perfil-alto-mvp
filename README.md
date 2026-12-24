@@ -93,10 +93,11 @@ other lenders. Savings are never shared at all. (Pending counsel: ASFI framing.)
 
 ## Run the demo (≈ 5 minutes)
 
-macOS or Linux; Node 24 and npm 11 are project-local in `.tools/` (no Docker, no Postgres to install).
+macOS or Linux with **Node 24 and npm 11** (`.nvmrc`; e.g. `nvm install`). No Docker and no Postgres to install: PGlite
+runs PostgreSQL 18 inside the process.
 
 ```sh
-export PATH=$PWD/.tools/node/bin:$PATH
+nvm use               # or: export PATH=$PWD/.tools/node/bin:$PATH  (the maintainer's project-local runtime, not in git)
 npm ci
 npm run setup        # dev keys, dev certificates, database, synthetic personas
 npm run dev          # web :3000 · portal :3100 · devtools :3900
@@ -148,8 +149,8 @@ the no-score framing, ASFI rules) are **pending counsel**. Not security-audited;
 
 ## Requirements
 
-macOS or Linux, the project-local Node 24 + npm 11 in `.tools/` (no Docker, no Postgres: PGlite runs PostgreSQL 18 in
-process). Every command below assumes:
+macOS or Linux with Node 24 + npm 11 (`.nvmrc`). The maintainer keeps a project-local runtime in `.tools/` (git-ignored);
+with it, every command below assumes:
 
 ```sh
 export PATH=$PWD/.tools/node/bin:$PATH

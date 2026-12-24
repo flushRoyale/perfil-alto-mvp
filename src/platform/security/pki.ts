@@ -92,7 +92,8 @@ export function createDevPki(o: { now?: Date; validityDays?: number } = {}): Dev
   const now = o.now ?? new Date();
   const notBefore = new Date(now.getTime() - DAY);
   const notAfter = new Date(now.getTime() + (o.validityDays ?? 365) * DAY);
-  const ca = issueCert({ cn: 'Perfil Alto DEV CA', kind: 'ca', notBefore, notAfter: new Date(now.getTime() + 2 * 365 * DAY) });
+  // the CA always outlives the certificates it issues (validityDays may exceed a year, e.g. for the test PKI)
+  const ca = issueCert({ cn: 'Perfil Alto DEV CA', kind: 'ca', notBefore, notAfter: new Date(Math.max(now.getTime() + 2 * 365 * DAY, notAfter.getTime() + DAY)) });
   const hosts = ['localhost', '127.0.0.1', '::1'];
   return {
     ca,

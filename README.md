@@ -1,15 +1,145 @@
-# Perfil Alto MVP (El Alto pilot)
+# Perfil Alto: consent-based credit underwriting for micro-merchants (MVP)
 
-**Synthetic data only.** A consent-based credit-data website for micro-merchants in El Alto: borrowers build a verified
-income profile and share it with Banco A only with their own consent (PIN on their own phone), lenders read it through a
-portal and an mTLS API, every access is logged in tamper-evident storage and shown to the borrower.
+> **Synthetic data only. Not a launched product.** An MVP built to show how a lender could underwrite informal
+> micro-merchants in El Alto, Bolivia, from data the merchant chooses to share, with every access logged and shown back
+> to them. Regulatory points are **pending counsel**.
 
-- Product spec: `MVP_Website_Spec_El_Alto_Pilot.md` · technical design (source of truth): `docs/DESIGN.md`
+<p align="center"><img src="docs/images/memo-page-1.png" width="420" alt="Credit memorandum, page 1"> <img src="docs/images/memo-page-3.png" width="420" alt="Credit memorandum, financial spread"></p>
+
+![Demo: borrower shares with a PIN, the lender's dashboard and credit memo, the borrower's access log](docs/images/demo.gif)
+
+## The problem
+
+El Alto's market vendors sell thousands of bolivianos a month, much of it collected by QR, but they have no payslips
+and no financial statements. Loan officers end up visiting stalls with a notebook, and the usual alternative,
+scraping a phone or buying a bureau score, takes data the merchant never chose to share. Perfil Alto turns the
+merchant's own records into a profile that they share **with one lender, for one application, for 30 days**,
+confirmed with their PIN. The lender gets what it needs to underwrite: cash flow, debts and history, presented as a
+credit memo its committee can read.
+
+## What it does (the demo story)
+
+1. **Merchant profile.** Juana runs a prepared-food stall. Her profile holds 12 months of QR sales verified by Banco A
+   (May–June 2026 blockade months flagged, never hidden), her declared business costs, household expenses, debts and
+   business assets. Every value carries its source tier: *Verificado* or *Declarado por ti*.
+2. **Consent with a PIN.** She picks what to share with Banco A and confirms with her PIN plus a one-time code on her own
+   phone. The consent goes into a hash-chained ledger and she gets an Ed25519-signed receipt. She can revoke with the
+   PIN alone, and from then on the lender's page returns 404.
+3. **Underwriting dashboard** (lender portal). Opening the application is logged *before* any data is read. The engine
+   builds a monthly income statement and cash flow, a simple balance sheet, **DSCR, debt-to-income, revenue volatility
+   (CV), seasonality, a sales −20% stress test, collateral coverage and payment history**, each checked against the
+   lender's policy thresholds. It ends with a recommendation and a suggested reason code; the decision stays with the
+   credit committee.
+4. **PDF credit memo** ("Descargar informe de crédito"): five pages in English covering the summary and recommendation,
+   **the 5 Cs**, the financial spread with every assumption written out, ratios against policy with terms, stress test and
+   collateral, and a final page with **the consent record and the access log** of the application.
+5. **Access log.** Juana sees each view and the memo download in "Quién vio mis datos", in near real time.
+
+| Synthetic applicant | Tool's recommendation | Why |
+|---|---|---|
+| Juana, prepared food, 8 years | **Approve** Bs 10,000 / 12 months / 18% (installment Bs 916.80) | DSCR 1.98 (≥ 1.25), stressed DSCR 1.25 (≥ 1.00), DTI 12.3%, CV 0.047, 12/12 on time with Banco A |
+| Juana asking Bs 20,000 | **Approve a reduced amount**: Bs 14,500 | Stressed DSCR 0.80 < 1.00; capacity computed at the policy minimums |
+| Mario, fruit and vegetables | **Decline** (REJ_CAPACITY) | Household costs exceed what the business leaves after costs |
+| Pedro, grocery store | **Request information** | Household expenses not declared, so capacity cannot be assessed |
+
+**No credit score.** The memo is the lender's **own internal assessment of its own applicant**, computed in its portal
+from data the applicant consented to share. It is shown only to that lender's authorized staff and never returned to
+other lenders. Savings are never shared at all. (Pending counsel: ASFI framing.)
+
+<p align="center"><img src="docs/images/lender-dashboard-ratios.jpg" width="430" alt="Ratios against policy"> <img src="docs/images/borrower-access-log.jpg" width="430" alt="Borrower access log"></p>
+
+## Architecture
+
+```
+ borrower phone ──► web  :3000  (Hono JSX, server-rendered, works without JS, PWA)        ┐
+ lender staff   ──► partner :3100 (portal: inbox, underwriting dashboard, credit memo)    │  one Node 24 process,
+ Perfil Alto    ──► console :3200 (127.0.0.1)                                             │  TypeScript strict,
+ Banco A core  ──► api :8443  (mTLS, RFC 9421 signed requests, consent-bound tokens)     │  8 modules behind
+ developer      ──► devtools :3900 (dev only: message outbox, app clock, personas)        ┘  frozen contracts
+                         │
+        PGlite = PostgreSQL 18 in-process (WASM): row-level security on every table,
+        hash-chained audit + consent ledgers, per-plane keys (AES-256-GCM, per-borrower data keys)
+```
+
+- **Modules** (`src/modules/`): `onboarding` (login, identity), `profile` (income summary, data blocks), `consent`
+  (share, receipts, revoke), `lender` (portal, underwriting engine, credit memo), `selfservice` (home, access log).
+  Modules never import each other; they meet through `src/contracts/` (services, events, routes, scoped-data providers).
+- **Underwriting engine** (`src/modules/lender/underwriting/`): pure functions, integer centavos, ratios in milli or
+  basis points, deterministic. Thresholds live in `policy.ts`; every analysis carries the assumptions it used.
+- **Credit memo** (`src/modules/lender/memo/`): pdf-lib (pure JS, already pinned), generated on request, never stored.
+
+## Security and privacy choices
+
+- **Consent you can't fake or skip.** The database grants consent only to the borrower's own role, and only with a
+  completed PIN + one-time-code step-up bound to the SHA-256 of exactly what was shown. Changing one checkbox changes the
+  hash, so an old confirmation can't be reused. A phone new to the account waits 24 h before it can consent; staff
+  devices never can.
+- **Read only what was consented, only after logging it.** Lender reads go through row-level security: a row is visible
+  only if the consent covers its *type and tier* (`income:verified` never exposes self-reported months) **and** the same
+  transaction already wrote the access event. Logging can't be skipped.
+- **Tamper-evident.** Consent and audit entries are hash-chained with signed daily checkpoints (`npm run audit:verify`
+  detects a tampered row); consent receipts are Ed25519-signed.
+- **Encryption and erasure.** Personal fields are sealed with AES-256-GCM under a per-borrower key (crypto-shredding on
+  deletion), with blind indexes for lookups. Separate key planes per country/profile.
+- **Web baseline.** Strict CSP with nonces and Trusted Types (no inline script), `__Host-` cookies, CSRF tokens plus
+  Origin / Sec-Fetch-Site checks, rate limits, a uniform 404 for anything not authorized.
+- **Bugs found and fixed during the build** (each with a regression test): real-browser form posts rejected by CSRF under
+  `Referrer-Policy: no-referrer` (#9), passkey enrollment failing for ~3% of credential ids (#5), webhook delivery over
+  IPv6 `localhost` (be2856a).
+
+## Run the demo (≈ 5 minutes)
+
+macOS or Linux; Node 24 and npm 11 are project-local in `.tools/` (no Docker, no Postgres to install).
+
+```sh
+export PATH=$PWD/.tools/node/bin:$PATH
+npm ci
+npm run setup        # dev keys, dev certificates, database, synthetic personas
+npm run dev          # web :3000 · portal :3100 · devtools :3900
+```
+
+1. **Borrower.** Open http://localhost:3000/entrar, phone `70000001` (Juana), copy the code from
+   http://localhost:3900/outbox, enter the dev PIN from `src/contracts/personas.ts`.
+2. **New-phone safety wait.** The home page says this phone can share from tomorrow. In devtools → *Reloj*, click
+   *Adelantar 24h*, then log in again (known phone: PIN only).
+3. **Share.** *Compartir* → review → *Confirmar con mi PIN* → PIN and code → *Compartir ahora* → receipt.
+4. **Lender.** http://localhost:3900/m/lender/entrar → *Entrar como Ana P.* (dev-only sign-in; real staff use passkeys)
+   → open the newest application → the dashboard → *Descargar informe de crédito*. Try `?monto=20000` in the terms form.
+5. **Back to the borrower.** *Mis datos* → *Quién vio mis datos* shows Ana's view and the download. Revoke in
+   *Mis permisos* with the PIN, and the lender's page turns into a 404.
+
+## Testing
+
+`npm test` runs the typecheck plus **547 tests** (in-memory PostgreSQL, fake clock, no network): golden vectors for the
+underwriting engine worked out by hand, the whole story end to end over HTTP (share with PIN + code → dashboard →
+memo text checked page by page → borrower's access log), row-level-security probes, ledger verification, CSRF, CSP and
+the foundation suites. `npm run check` adds static checks (no inline scripts, tagged SQL only, module boundaries,
+Spanish copy rules), a secrets scan and a reviewed dependency audit. *Current state:* the audit step reports advisories
+published after the dependency freeze in dev tooling and node-forge; the fix is a separate PR awaiting the owner's
+review (dependency changes are escalated by the project conventions).
+
+## Status / what's next
+
+**Built (MVP, synthetic data):** the five modules above, the underwriting engine and dashboard, the credit memo, and the
+Phase A foundation (auth, consent ledger, audit, encryption, mTLS lender API gateway, jobs, notifications).
+
+**Not built yet (designed in `docs/DESIGN.md`):** recording the lender's decision (it must close the consent with a
+ledger record), signup and the identity check with photos, statement uploads and forensics, the income certificate and
+`/verificar`, the staff console, assisted consent requests, data export and account deletion, the lender API endpoints
+beyond the gateway, an optional portfolio view (~50 merchants, risk tiers, expected loss).
+
+**Honest limits:** every person, number and institution record is synthetic; Banco A's name is used only as the pilot
+lender in this simulation, with no relationship or endorsement implied. Legal and regulatory points (consent texts,
+the no-score framing, ASFI rules) are **pending counsel**. Not security-audited; not deployed.
+
+---
+
+# Developer guide
+
+- Product spec: `MVP_Website_Spec_El_Alto_Pilot.md` · technical design (source of truth): `docs/DESIGN.md` (§27 = the
+  MVP scope actually built) · progress notes: `docs/progress/`
 - Architecture: `docs/architecture.md` · coding and agent conventions: `docs/CONVENTIONS.md`
 - Security: `docs/security/{key-management,threat-model,asvs-mapping}.md` · data inventory: `docs/privacy/data-inventory.md`
-
-Status: Phase A (foundation) complete — the platform boots every listener with the 8 module stubs; the modules arrive in
-Phase B (the boot warning lists the pages still missing).
 
 ## Requirements
 
@@ -39,10 +169,11 @@ npm run dev       # every listener + the scheduler (tsx watch); Ctrl-C stops it 
 - **Org users** (Ana, Raúl, Lucía, Marta, Revisor 1/2, Sofía, Iván, Sara, Teo, Clara, Pablo, Félix) are seeded *invited*:
   open the invite links printed by `npm run setup` (also on devtools `/personas`) to enroll a passkey (Touch ID, a phone or
   a security key). There is no password or SMS login for org users.
-- **Borrower personas** (Juana, Rosa, …) and their PIN are in `src/contracts/personas.ts` (dev only); the borrower pages come
-  with the Phase B modules.
+- **Borrower personas** (Juana, Rosa, …) and their PIN are in `src/contracts/personas.ts` (dev only). A browser logs in as a
+  persona through the new-phone flow (code from devtools `/outbox`), so it waits 24 h before it can share: use devtools
+  `/reloj`. **Dev-only portal sign-in** for Ana / Raúl without a passkey: devtools `/m/lender/entrar`.
 - **API**: `curl --cert var/certs/client-bancoa-pilot.crt --key var/certs/client-bancoa-pilot.key --cacert var/certs/dev-ca.crt https://localhost:8443/.well-known/jwks.json`
-  (Banco A's request/report signing keys are in `var/mock-bancoa/keys/`; the lender CLI arrives with the lender module).
+  (Banco A's request/report signing keys are in `var/mock-bancoa/keys/`; the lender CLI and the API v0 endpoints are not built yet).
 - **HTTPS in dev** (testing on a real phone): `npm run dev:https` serves every listener with `server-localhost`; install
   `var/certs/dev-ca.crt` on the phone.
 - **Several checkouts / agents on one machine**: `VAR_DIR=var/agents/<name> PORT_OFFSET=10 npm run setup` (and the same for

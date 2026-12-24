@@ -142,6 +142,45 @@ dl.kv dt { font-weight: 600; }
 dl.kv dd { margin: 0; }
 .msg { white-space: pre-wrap; }
 
+/* figures tables: numbers right-aligned (every column after the first) */
+.table.figures th:not(:first-child), .table.figures td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table tr.shock td { color: var(--muted); font-style: italic; }
+.table.inbox td { vertical-align: middle; }
+.table.figures th:first-child, .table.figures td:first-child { white-space: nowrap; overflow-wrap: normal; }
+.table.statements { font-size: .85rem; }
+.table .money { font-weight: 500; }
+.table.statements th { white-space: normal; min-width: 6.5rem; }
+.table caption { text-align: left; color: var(--muted); font-size: .9rem; padding: 0 0 .25rem; }
+
+/* key figures (lender dashboard, portfolio) */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .75rem; margin: 0 0 1rem; }
+.kpi { border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem 1rem; background: var(--soft); }
+.kpi > span { display: block; color: var(--muted); font-size: .9rem; }
+.kpi strong { display: block; font-size: 1.4rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+
+/* recommendation callout and policy results */
+.recommendation { border: 1px solid var(--line); border-left: 8px solid var(--brand); border-radius: var(--radius); padding: .75rem 1rem; margin: 0 0 1rem; background: var(--brand-soft); }
+.recommendation h3 { margin-top: 0; }
+.recommendation.rec-approve-reduced, .recommendation.rec-request-info { border-left-color: #8a6100; background: #fff6df; }
+.recommendation.rec-decline { border-left-color: var(--err); background: var(--err-bg); }
+tr.ratio-pass td:last-child { color: var(--ok); font-weight: 600; }
+tr.ratio-fail td:last-child { color: var(--err); font-weight: 600; }
+tr.ratio-fail td:first-child { font-weight: 600; }
+
+/* compact inline forms (terms) */
+.terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .5rem 1rem; align-items: end; }
+.terms .field { margin: 0; }
+.terms button { width: 100%; }
+
+/* consent screen scope rows */
+.scopes { margin: 0 0 1rem; }
+.scopes .scope { padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.scopes .scope p, .scopes .scope label { margin: 0; }
+.scopes .unavailable { margin: .35rem 0 0; }
+
+/* section cards in the portal */
+.sections .card h2 { font-size: 1.15rem; }
+
 /* audio button (speak.js unhides it) */
 .speak { background: var(--bg); color: var(--brand); }
 

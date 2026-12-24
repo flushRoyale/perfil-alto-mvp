@@ -83,7 +83,7 @@ export function profileRoutes(r: RouteBuilder, ctx: ModuleContext): void {
       <LayoutBorrower c={c} title={T.monthsTitle}>
         <h1>{T.monthsTitle}</h1>
         {months.length === 0 ? <p>{T.incomeNone}</p> : (
-          <table>
+          <table class="table figures">
             <thead><tr><th>{T.month}</th><th>{T.qrSales}</th><th>{T.level}</th></tr></thead>
             <tbody>{months.map((m) => (
               <tr><td>{formatMonthEs(m.month)}</td><td><Money centavos={m.centavos} /></td>

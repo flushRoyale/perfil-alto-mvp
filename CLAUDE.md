@@ -36,3 +36,4 @@ The owner was a microfinance credit officer (vehicle loans in La Paz). Phase B c
 
 ## Status log
 - 2026-12-23: CLAUDE.md added; new session opened to scope and finish Phase B.
+- 2026-12-24: Phase B MVP (banking pivot) built and merged (PRs #1–#11, #13): consent, underwriting dashboard, PDF credit memo, portfolio view, README. Waiting for the owner: PR #12 (dependency security update) and the visibility decision. See docs/progress/next-session.md.

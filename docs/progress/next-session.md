@@ -6,7 +6,7 @@
 - Foundation bugs fixed: webhook IPv6 (be2856a), passkey audit reference (#5), CSRF `Origin: null` on real browser
   forms (#9); demo polish (#10).
 - README portfolio summary, screenshots, memo pages and a demo GIF (#11, #13).
-- `npm test`: 71 files / 552 tests green on `main`.
+- `npm test`: 72 files / 563 tests green on `main` (after the ES / EN language mode, DESIGN §27.7).
 
 ## Waiting for the owner
 1. ~~PR #12~~ merged 2026-12-24 (owner approved): `npm run check` passes fully on `main`. Still to do after

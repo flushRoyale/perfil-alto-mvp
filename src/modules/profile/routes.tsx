@@ -5,12 +5,12 @@ import type { ModuleContext, RouteBuilder } from '../../contracts/module.ts';
 import type { Tx } from '../../contracts/platform.ts';
 import { ROUTES } from '../../contracts/routes.ts';
 import { renderPage } from '../../platform/http/views.tsx';
-import { formatDateEs, formatMonthEs } from '../../platform/i18n/es.ts';
+import { formatDate, formatMonth } from '../../platform/i18n/index.ts';
 import { Card, LayoutBorrower, Money, TierBadge } from '../../platform/ui/index.ts';
-import { COPY_ES } from './copy.es.ts';
+import { COPY } from './copy.ts';
 import { readBusiness, readEssentials, readObligations, readSavings, readSummary } from './readers.ts';
 
-const T = COPY_ES.profile;
+const T = COPY.profile;
 
 export function profileRoutes(r: RouteBuilder, ctx: ModuleContext): void {
   const crypto = ctx.platform.crypto;
@@ -38,15 +38,15 @@ export function profileRoutes(r: RouteBuilder, ctx: ModuleContext): void {
             <>
               <p>{T.incomeTypical}: <strong><Money centavos={s.medianCentavos} /></strong> <TierBadge tier={s.tierMix === 'verified' ? 'verified' : 'self_reported'} /></p>
               <p class="hint">{T.incomeTypicalHint}</p>
-              <p>{T.incomeBest}: {formatMonthEs(s.best.month)}, <Money centavos={s.best.centavos} /> · {T.incomeWorst}: {formatMonthEs(s.worst.month)}, <Money centavos={s.worst.centavos} /></p>
+              <p>{T.incomeBest}: {formatMonth(s.best.month)}, <Money centavos={s.best.centavos} /> · {T.incomeWorst}: {formatMonth(s.worst.month)}, <Money centavos={s.worst.centavos} /></p>
               <p>{T.variation[s.variationEs]}</p>
-              {pulledAt ? <p class="hint">{T.pulledFrom} {formatDateEs(new Date(pulledAt))}</p> : null}
+              {pulledAt ? <p class="hint">{T.pulledFrom} {formatDate(new Date(pulledAt))}</p> : null}
             </>
           ) : <p>{T.incomeNone}</p>}
         </Card>
         <Card title={T.debts} icon="people">
           {data.debts.length === 0 ? <p>{T.debtsNone}</p> : (
-            <ul>{data.debts.map((o) => <li>{COPY_ES.kinds[o.kind]}: <Money centavos={o.monthlyEquivCentavos} /> {T.perMonth} <TierBadge tier={o.tier} /></li>)}</ul>
+            <ul>{data.debts.map((o) => <li>{COPY.kinds[o.kind]}: <Money centavos={o.monthlyEquivCentavos} /> {T.perMonth} <TierBadge tier={o.tier} /></li>)}</ul>
           )}
         </Card>
         <Card title={T.essentials} icon="house">
@@ -57,9 +57,9 @@ export function profileRoutes(r: RouteBuilder, ctx: ModuleContext): void {
         <Card title={T.business} icon="store">
           {data.business ? (
             <>
-              <p>{COPY_ES.business[data.business.type]}{data.business.costs ? <> · {T.costs}: <Money centavos={data.business.costs.centavos} /></> : null}</p>
+              <p>{COPY.business[data.business.type]}{data.business.costs ? <> · {T.costs}: <Money centavos={data.business.costs.centavos} /></> : null}</p>
               {data.business.assets.length ? (
-                <ul>{data.business.assets.map((a) => <li>{COPY_ES.assetKinds[a.kind]}: {a.description}, <Money centavos={a.valueCentavos} /></li>)}</ul>
+                <ul>{data.business.assets.map((a) => <li>{COPY.assetKinds[a.kind]}: {a.description}, <Money centavos={a.valueCentavos} /></li>)}</ul>
               ) : null}
             </>
           ) : null}
@@ -86,7 +86,7 @@ export function profileRoutes(r: RouteBuilder, ctx: ModuleContext): void {
           <table class="table figures">
             <thead><tr><th>{T.month}</th><th>{T.qrSales}</th><th>{T.level}</th></tr></thead>
             <tbody>{months.map((m) => (
-              <tr><td>{formatMonthEs(m.month)}</td><td><Money centavos={m.centavos} /></td>
+              <tr><td>{formatMonth(m.month)}</td><td><Money centavos={m.centavos} /></td>
                 <td><TierBadge tier={m.tier} evidence={m.evidence} />{m.shockPeriodCode ? ` · ${T.shockMonth}` : ''}</td></tr>
             ))}</tbody>
           </table>

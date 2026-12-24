@@ -10,12 +10,12 @@ import { ROUTES } from '../../../contracts/routes.ts';
 import { readDeviceSecret, type PlatformBorrowerAuthService } from '../../../platform/auth/borrower/index.ts';
 import { sql } from '../../../platform/db/sql.ts';
 import { renderPage } from '../../../platform/http/views.tsx';
-import { BUTTONS_ES, messageEs } from '../../../platform/i18n/es.ts';
+import { BUTTONS, message as messageFor } from '../../../platform/i18n/index.ts';
 import { Csrf, Field, LayoutBorrower, PinPad, StatusPage } from '../../../platform/ui/index.ts';
 import { normalizePhoneBo, v } from '../../../platform/validation/index.ts';
-import { COPY_ES } from '../copy.es.ts';
+import { COPY } from '../copy.ts';
 
-const T = COPY_ES.login;
+const T = COPY.login;
 const NEXT_RE = /^\/s\/[A-Za-z0-9/_-]{0,120}$/;
 const HOME = ROUTES.web.sHome.path;
 
@@ -30,7 +30,7 @@ const field = async (c: Context<AppEnv>, k: string): Promise<string> => {
   return typeof x === 'string' ? x.trim() : '';
 };
 const errorText = (e: unknown): string => {
-  if (e instanceof AppError) return messageEs(e.userMessageKey);
+  if (e instanceof AppError) return messageFor(e.userMessageKey);
   throw e;
 };
 
@@ -74,7 +74,7 @@ export function loginRoutes(r: RouteBuilder, ctx: ModuleContext): void {
             <h2>{T.knownAs} {a.hint}</h2>
             <input type="hidden" name="borrower" value={a.borrowerId} />
             <PinPad label={T.pinLabel} autofocus={accounts.length === 1} />
-            <button type="submit">{BUTTONS_ES.login}</button>
+            <button type="submit">{BUTTONS.login}</button>
           </form>
         ))}
         <form method="post" action={withNext(ROUTES.web.login.path, next)} class={accounts.length ? 'card secondary' : 'card'}>
@@ -84,7 +84,7 @@ export function loginRoutes(r: RouteBuilder, ctx: ModuleContext): void {
             error={o.phoneError ?? null} required />
           <button type="submit">{T.send}</button>
         </form>
-        <p><a href={ROUTES.web.loginPause.path}>{COPY_ES.pause.title}</a></p>
+        <p><a href={ROUTES.web.loginPause.path}>{COPY.pause.title}</a></p>
       </LayoutBorrower>
     ), o.status ?? 200);
   };
@@ -98,7 +98,7 @@ export function loginRoutes(r: RouteBuilder, ctx: ModuleContext): void {
         <form method="post" action={withNext(ROUTES.web.loginCode.path, next)}>
           <Csrf c={c} />
           <Field name="codigo" label={T.codeLabel} inputmode="numeric" autocomplete="one-time-code" maxlength={6} pattern="[0-9]{6}" error={o.error ?? null} required />
-          <button type="submit">{BUTTONS_ES.continue}</button>
+          <button type="submit">{BUTTONS.continue}</button>
         </form>
         <form method="post" action={withNext(ROUTES.web.loginCode.path, next)}>
           <Csrf c={c} />
@@ -115,14 +115,14 @@ export function loginRoutes(r: RouteBuilder, ctx: ModuleContext): void {
       <form method="post" action={withNext(ROUTES.web.loginPin.path, nextOf(c))}>
         <Csrf c={c} />
         <PinPad label={T.pinLabel} error={o.error ?? null} autofocus />
-        <button type="submit">{BUTTONS_ES.login}</button>
+        <button type="submit">{BUTTONS.login}</button>
       </form>
     </LayoutBorrower>
   ), o.status ?? 200);
 
   const expired = (c: Context<AppEnv>) => renderPage(c, (
     <LayoutBorrower c={c} title={T.title} bare>
-      <StatusPage title={T.title} message={T.flowExpired} actionHref={withNext(ROUTES.web.login.path, nextOf(c))} actionLabel={BUTTONS_ES.back} />
+      <StatusPage title={T.title} message={T.flowExpired} actionHref={withNext(ROUTES.web.login.path, nextOf(c))} actionLabel={BUTTONS.back} />
     </LayoutBorrower>
   ), 410);
 
@@ -157,8 +157,8 @@ export function loginRoutes(r: RouteBuilder, ctx: ModuleContext): void {
     if (!f.otpChallengeId) return expired(c);
     const ok = await auth.otp.verify(c, f.otpChallengeId, await field(c, 'codigo'));
     if (!ok.ok) {
-      if (ok.reason === 'wrong') return codePage(c, { error: messageEs('err.auth.otp_invalid'), status: 400 });
-      return codePage(c, { error: messageEs('err.auth.otp_expired'), status: 400 });
+      if (ok.reason === 'wrong') return codePage(c, { error: messageFor('err.auth.otp_invalid'), status: 400 });
+      return codePage(c, { error: messageFor('err.auth.otp_expired'), status: 400 });
     }
     return c.redirect(withNext(ROUTES.web.loginPin.path, nextOf(c)), 303);
   });
@@ -173,7 +173,7 @@ export function loginRoutes(r: RouteBuilder, ctx: ModuleContext): void {
       const res = await auth.loginKnownDevice(c, { borrowerId: borrower as BorrowerId, pin });
       if (res.ok) return c.redirect(nextOf(c), 303);
       const key = res.reason === 'wrong_pin' ? 'err.auth.pin_invalid' : res.reason === 'locked' ? 'err.auth.locked' : res.reason === 'requires_recovery' ? 'err.auth.requires_recovery' : 'err.auth.passkey_invalid';
-      return loginPage(c, { error: messageEs(key), status: 400 });
+      return loginPage(c, { error: messageFor(key), status: 400 });
     }
     const f = await flowIn(c, ['otp_ok']);
     if (!f) return expired(c);
@@ -187,14 +187,14 @@ export function loginRoutes(r: RouteBuilder, ctx: ModuleContext): void {
 
   // ── signup (not in this MVP) and "Pausar todo" information ───────────────────────────────────────
   r.get(ROUTES.web.signup, { guard: 'public' }, async (c) => renderPage(c, (
-    <LayoutBorrower c={c} title={COPY_ES.signup.title} bare>
-      <StatusPage title={COPY_ES.signup.title} message={COPY_ES.signup.soon} actionHref={ROUTES.web.login.path} actionLabel={BUTTONS_ES.login} />
+    <LayoutBorrower c={c} title={COPY.signup.title} bare>
+      <StatusPage title={COPY.signup.title} message={COPY.signup.soon} actionHref={ROUTES.web.login.path} actionLabel={BUTTONS.login} />
     </LayoutBorrower>
   )));
 
   r.get(ROUTES.web.loginPause, { guard: 'public' }, async (c) => renderPage(c, (
-    <LayoutBorrower c={c} title={COPY_ES.pause.title} bare>
-      <StatusPage title={COPY_ES.pause.title} message={COPY_ES.pause.body} actionHref={ROUTES.web.login.path} actionLabel={BUTTONS_ES.back} />
+    <LayoutBorrower c={c} title={COPY.pause.title} bare>
+      <StatusPage title={COPY.pause.title} message={COPY.pause.body} actionHref={ROUTES.web.login.path} actionLabel={BUTTONS.back} />
     </LayoutBorrower>
   )));
 }

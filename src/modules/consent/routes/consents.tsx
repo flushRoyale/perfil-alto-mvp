@@ -7,18 +7,18 @@ import type { ModuleContext, RouteBuilder } from '../../../contracts/module.ts';
 import type { Tx } from '../../../contracts/platform.ts';
 import type { ConsentId, Uuid } from '../../../contracts/primitives.ts';
 import { ROUTES, href } from '../../../contracts/routes.ts';
-import { SCOPES, type ConsentStatus, type ScopeToken } from '../../../contracts/vocab.ts';
+import type { ConsentStatus, ScopeToken } from '../../../contracts/vocab.ts';
 import { sql } from '../../../platform/db/sql.ts';
 import { validated } from '../../../platform/http/context.ts';
 import { renderPage } from '../../../platform/http/views.tsx';
-import { formatDateEs, formatDateTimeEs } from '../../../platform/i18n/es.ts';
+import { formatDate, formatDateTime, scopeLabel } from '../../../platform/i18n/index.ts';
 import { Card, Csrf, LayoutBorrower, PinPad, StatusPage } from '../../../platform/ui/index.ts';
 import { v } from '../../../platform/validation/index.ts';
-import { COPY_ES } from '../copy.es.ts';
+import { COPY } from '../copy.ts';
 import { afterLedger, appendRecord, endRecord, grantedRecordOf, issueReceipt } from '../ledger.ts';
 
-const C = COPY_ES.consents;
-const R = COPY_ES.revoke;
+const C = COPY.consents;
+const R = COPY.revoke;
 
 export function consentRoutes(r: RouteBuilder, ctx: ModuleContext): void {
   const p = ctx.platform;
@@ -37,13 +37,13 @@ export function consentRoutes(r: RouteBuilder, ctx: ModuleContext): void {
         <h2>{C.active}</h2>
         {active.length === 0 ? <p>{C.none}</p> : (
           <ul class="list">{active.map((x) => (
-            <li><a href={href(ROUTES.web.consent, { id: x.consentId })}>{x.lenderDisplayName}</a> · {C.canSee} {formatDateEs(x.expiresAt)}{' '}
+            <li><a href={href(ROUTES.web.consent, { id: x.consentId })}>{x.lenderDisplayName}</a> · {C.canSee} {formatDate(x.expiresAt)}{' '}
               <a class="button secondary" href={href(ROUTES.web.consentRevoke, { id: x.consentId })}>{C.cancel}</a></li>
           ))}</ul>
         )}
         {active.length === 0 ? <p><a class="button" href={ROUTES.web.share.path}>{C.share}</a></p> : null}
         {ended.length ? <><h2>{C.endedTitle}</h2><ul class="list">{ended.map((x) => (
-          <li><a href={href(ROUTES.web.consent, { id: x.consentId })}>{x.lenderDisplayName}</a> · {C.status[x.status]} {x.endedAt ? `· ${formatDateEs(x.endedAt)}` : ''}</li>
+          <li><a href={href(ROUTES.web.consent, { id: x.consentId })}>{x.lenderDisplayName}</a> · {C.status[x.status]} {x.endedAt ? `· ${formatDate(x.endedAt)}` : ''}</li>
         ))}</ul></> : null}
         <p><a href={ROUTES.web.accessLog.path}>{C.accessLog}</a></p>
       </LayoutBorrower>
@@ -58,7 +58,7 @@ export function consentRoutes(r: RouteBuilder, ctx: ModuleContext): void {
         application_ref: string | null }>(sql`SELECT lender_id, status, scope_tokens, granted_at, expires_at, ended_at, application_ref FROM consent_state
         WHERE consent_id = ${id} AND borrower_id = ${b.borrowerId} AND parent_consent_id IS NULL`);
       if (!s) return null;
-      const receipts = await tx.query<{ receipt_code: string; event_type: keyof typeof COPY_ES.receipt.events; created_at: Date }>(sql`
+      const receipts = await tx.query<{ receipt_code: string; event_type: keyof typeof COPY.receipt.events; created_at: Date }>(sql`
         SELECT receipt_code, event_type, created_at FROM consent_receipts WHERE consent_id = ${id} ORDER BY ledger_seq`);
       return { s, receipts };
     });
@@ -72,11 +72,11 @@ export function consentRoutes(r: RouteBuilder, ctx: ModuleContext): void {
         {c.req.query('cancelado') === '1' ? <p class="notice" role="status">{R.done}</p> : null}
         <p>{C.status[active ? 'active' : s.status === 'active' ? 'expired' : s.status]} · {s.application_ref}</p>
         <h2>{C.data}</h2>
-        <ul>{s.scope_tokens.map((t) => <li>{SCOPES[t].labelEs}</li>)}</ul>
-        <p>{C.granted} {formatDateEs(s.granted_at)} · {active ? `${C.expires} ${formatDateEs(s.expires_at)}` : s.ended_at ? `${C.ended} ${formatDateEs(s.ended_at)}` : ''}</p>
+        <ul>{s.scope_tokens.map((t) => <li>{scopeLabel(t)}</li>)}</ul>
+        <p>{C.granted} {formatDate(s.granted_at)} · {active ? `${C.expires} ${formatDate(s.expires_at)}` : s.ended_at ? `${C.ended} ${formatDate(s.ended_at)}` : ''}</p>
         {active ? <p><a class="button" href={href(ROUTES.web.consentRevoke, { id })}>{C.cancel}</a></p> : null}
         <h2>{C.receipts}</h2>
-        <ul>{receipts.map((x) => <li><a href={href(ROUTES.web.receipt, { code: x.receipt_code })}>{x.receipt_code}</a> · {COPY_ES.receipt.events[x.event_type]} · {formatDateTimeEs(x.created_at)}</li>)}</ul>
+        <ul>{receipts.map((x) => <li><a href={href(ROUTES.web.receipt, { code: x.receipt_code })}>{x.receipt_code}</a> · {COPY.receipt.events[x.event_type]} · {formatDateTime(x.created_at)}</li>)}</ul>
         <p><a href={ROUTES.web.accessLog.path}>{C.accessLog}</a> · <a href={ROUTES.web.consents.path}>{C.title}</a></p>
       </LayoutBorrower>
     ));
@@ -133,24 +133,24 @@ export function consentRoutes(r: RouteBuilder, ctx: ModuleContext): void {
   r.get(ROUTES.web.receipt, { guard: 'borrower', schema: { params: v.object({ code: v.crockford(8) }) } }, async (c) => {
     const b = borrowerOf(c);
     const code = validated(c).params['code'] as string;
-    const row = await asBorrower(b, (tx) => tx.maybeOne<{ consent_id: ConsentId; ledger_seq: number; event_type: keyof typeof COPY_ES.receipt.events; created_at: Date;
+    const row = await asBorrower(b, (tx) => tx.maybeOne<{ consent_id: ConsentId; ledger_seq: number; event_type: keyof typeof COPY.receipt.events; created_at: Date;
       key_id: string; payload_canonical: Buffer }>(sql`SELECT consent_id, ledger_seq, event_type, created_at, key_id, payload_canonical FROM consent_receipts
       WHERE receipt_code = ${code} AND borrower_id = ${b.borrowerId}`));
     if (!row) throw new AppError('not_found', 404, 'err.not_found');
     const payload = JSON.parse(row.payload_canonical.toString('utf8')) as { record_hash: string };
-    const T = COPY_ES.receipt;
+    const T = COPY.receipt;
     return renderPage(c, (
       <LayoutBorrower c={c} title={T.title}>
         <h1>{T.title} {code}</h1>
         <Card title={T.events[row.event_type]}>
           <dl>
-            <dt>{T.when}</dt><dd>{formatDateTimeEs(row.created_at)}</dd>
+            <dt>{T.when}</dt><dd>{formatDateTime(row.created_at)}</dd>
             <dt>{T.seq}</dt><dd>{String(row.ledger_seq)}</dd>
             <dt>{T.integrity}</dt><dd><code>{payload.record_hash.slice(0, 16)}</code></dd>
             <dt>{T.signed}</dt><dd><code>{row.key_id}</code></dd>
           </dl>
         </Card>
-        <p><a href={href(ROUTES.web.consent, { id: row.consent_id })}>{COPY_ES.consents.detailTitle}</a></p>
+        <p><a href={href(ROUTES.web.consent, { id: row.consent_id })}>{COPY.consents.detailTitle}</a></p>
       </LayoutBorrower>
     ));
   });

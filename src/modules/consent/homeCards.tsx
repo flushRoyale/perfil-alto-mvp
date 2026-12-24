@@ -2,11 +2,11 @@
 // active permissions with "Cancelar" (tap 1 of the ≤ 3-tap revoke path).
 import type { HomeCardProvider } from '../../contracts/module.ts';
 import { ROUTES, href } from '../../contracts/routes.ts';
-import { formatDateEs } from '../../platform/i18n/es.ts';
+import { formatDate } from '../../platform/i18n/index.ts';
 import { Card } from '../../platform/ui/index.ts';
-import { COPY_ES } from './copy.es.ts';
+import { COPY } from './copy.ts';
 
-const H = COPY_ES.home;
+const H = COPY.home;
 
 export const CONSENT_HOME_CARDS: readonly HomeCardProvider[] = [
   {
@@ -26,8 +26,8 @@ export const CONSENT_HOME_CARDS: readonly HomeCardProvider[] = [
       return (
         <Card title={H.activeTitle} icon="lock">
           <ul class="list">{list.map((x) => (
-            <li>{x.lenderDisplayName} {COPY_ES.consents.canSee} {formatDateEs(x.expiresAt)}{' '}
-              <a class="button secondary" href={href(ROUTES.web.consentRevoke, { id: x.consentId })}>{COPY_ES.consents.cancel}</a></li>
+            <li>{x.lenderDisplayName} {COPY.consents.canSee} {formatDate(x.expiresAt)}{' '}
+              <a class="button secondary" href={href(ROUTES.web.consentRevoke, { id: x.consentId })}>{COPY.consents.cancel}</a></li>
           ))}</ul>
         </Card>
       );

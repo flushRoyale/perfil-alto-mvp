@@ -12,19 +12,20 @@ import type { ModuleContext, RouteBuilder } from '../../../contracts/module.ts';
 import type { Tx } from '../../../contracts/platform.ts';
 import type { ConsentId, LenderId, Uuid } from '../../../contracts/primitives.ts';
 import { ROUTES, href } from '../../../contracts/routes.ts';
-import { SCOPES, type OutboundScope, type ScopeTier } from '../../../contracts/vocab.ts';
+import type { OutboundScope, ScopeTier } from '../../../contracts/vocab.ts';
 import { requireConsentCapableDevice, requireStepUp } from '../../../platform/auth/guards.ts';
 import { sql } from '../../../platform/db/sql.ts';
 import { validated } from '../../../platform/http/context.ts';
 import { renderPage } from '../../../platform/http/views.tsx';
-import { formatDateEs, formatTimeEs } from '../../../platform/i18n/es.ts';
+import { formatDate, formatTime, scopeLabel } from '../../../platform/i18n/index.ts';
 import { Csrf, LayoutBorrower, StatusPage, TierBadge } from '../../../platform/ui/index.ts';
 import { v } from '../../../platform/validation/index.ts';
+import { COPY } from '../copy.ts';
 import { COPY_ES } from '../copy.es.ts';
 import { BANCOA, createDraft, grantDraft, liveDraft as liveDraftAt, loadDraft, paramsOf, type DraftRow } from '../drafts.ts';
-import { TEXT_KIND, draftHash, purposeTextEs } from '../ledger.ts';
+import { TEXT_KIND, draftHash } from '../ledger.ts';
 
-const T = COPY_ES.share;
+const T = COPY.share;
 /** Optional boxes the borrower can toggle, by form field name. */
 const OPTIONAL_FIELDS: Readonly<Record<string, OutboundScope>> = {
   s_business: 'business:self_reported', s_obligations_verified: 'obligations:verified', s_income_doc: 'income:self_reported',
@@ -51,7 +52,7 @@ export function shareRoutes(r: RouteBuilder, ctx: ModuleContext): void {
   // ── start ──────────────────────────────────────────────────────────────────────────────────────
   r.get(ROUTES.web.share, { guard: 'borrower' }, async (c) => {
     const b = borrowerOf(c);
-    if (b.kycStatus !== 'verified' || b.status !== 'active') return status(c, T.title, T.notActive, ROUTES.web.sHome.path, COPY_ES.done.home, 403);
+    if (b.kycStatus !== 'verified' || b.status !== 'active') return status(c, T.title, T.notActive, ROUTES.web.sHome.path, COPY.done.home, 403);
     const out = await asBorrower(b, async (tx) => {
       const active = await activeConsentWith(tx, b, BANCOA);
       if (active) return { active };
@@ -85,7 +86,7 @@ export function shareRoutes(r: RouteBuilder, ctx: ModuleContext): void {
     const grantee = p.reference.grantee(d.lender_id);
     const text = p.legal.current(TEXT_KIND);
     const blocked = b.device.staffMarked ? T.staff : b.consentHoldUntil && b.consentHoldUntil > now ? T.hold
-      : b.device.consentCapableAt > now ? `${T.cooling} ${formatDateEs(b.device.consentCapableAt)} ${T.coolingAt} ${formatTimeEs(b.device.consentCapableAt)}.` : null;
+      : b.device.consentCapableAt > now ? `${T.cooling} ${formatDate(b.device.consentCapableAt)} ${T.coolingAt} ${formatTime(b.device.consentCapableAt)}.` : null;
     const action = href(ROUTES.web.shareReview, { draftId: d.id });
     return renderPage(c, (
       <LayoutBorrower c={c} title={T.title}>
@@ -97,18 +98,18 @@ export function shareRoutes(r: RouteBuilder, ctx: ModuleContext): void {
             const f = fieldOf(i.scope);
             const tier = i.scope.split(':')[1] as ScopeTier;
             const badge = <><TierBadge tier={tier} /> <small>({i.required ? T.required : T.optional})</small></>;
-            if (!i.available) return <p class="hint scope unavailable">– {SCOPES[i.scope].labelEs}. {T.notAvailable}</p>;
+            if (!i.available) return <p class="hint scope unavailable">– {scopeLabel(i.scope)}. {T.notAvailable}</p>;
             return (
               <div class="scope">
                 {!i.required && f ? (
-                  <label for={f}><input type="checkbox" id={f} name={f} value="1" {...(i.selected ? { checked: true } : {})} /> {SCOPES[i.scope].labelEs} {badge}</label>
-                ) : <p><strong>✓ {SCOPES[i.scope].labelEs}</strong> {badge}</p>}
+                  <label for={f}><input type="checkbox" id={f} name={f} value="1" {...(i.selected ? { checked: true } : {})} /> {scopeLabel(i.scope)} {badge}</label>
+                ) : <p><strong>✓ {scopeLabel(i.scope)}</strong> {badge}</p>}
                 {i.scope === 'business:self_reported' ? <p class="hint">{T.businessDetail}</p> : null}
               </div>
             );
           })}</div>
           {d.items.some((i) => !i.required && i.available) && !confirmed ? <p class="hint">{T.whatHint}</p> : null}
-          <h2>{T.purpose}</h2><p>{purposeTextEs(d.application_ref)}</p>
+          <h2>{T.purpose}</h2><p>{T.purposeText} {d.application_ref}</p>
           <h2>{T.duration}</h2><p>{T.durationText}</p>
           <p>{T.cancelAnytime}</p>
           <p><strong>{T.noPressure}</strong></p>
@@ -160,7 +161,7 @@ export function shareRoutes(r: RouteBuilder, ctx: ModuleContext): void {
       return 'go' as const;
     });
     if (res === 'expired') return status(c, T.title, T.expired, ROUTES.web.share.path, T.again, 410);
-    if (res === 'declined') return status(c, T.title, T.declined, ROUTES.web.sHome.path, COPY_ES.done.home);
+    if (res === 'declined') return status(c, T.title, T.declined, ROUTES.web.sHome.path, COPY.done.home);
     if (res === 'changed') return c.redirect(href(ROUTES.web.shareReview, { draftId }), 303);
     await next();
     return undefined;
@@ -174,7 +175,8 @@ export function shareRoutes(r: RouteBuilder, ctx: ModuleContext): void {
   };
 
   r.post(ROUTES.web.shareReview, { guard: 'borrower', schema: postSchema }, beforeConfirm, requireConsentCapableDevice(),
-    requireStepUp('consent.grant', stepUpParams, async () => T.summary),
+    // The summary is stored with the challenge and sent by WhatsApp, so it stays Spanish (shown in English by storedText).
+    requireStepUp('consent.grant', stepUpParams, async () => COPY_ES.share.summary),
     async (c) => {
       const b = borrowerOf(c);
       const proof = c.var.stepUp;
@@ -195,11 +197,11 @@ export function shareRoutes(r: RouteBuilder, ctx: ModuleContext): void {
     const row = await asBorrower(b, (tx) => tx.maybeOne<{ consent_id: ConsentId; lender_id: LenderId; expires_at: Date }>(sql`SELECT r.consent_id, s.lender_id, s.expires_at
       FROM consent_receipts r JOIN consent_state s ON s.consent_id = r.consent_id WHERE r.receipt_code = ${code} AND r.borrower_id = ${b.borrowerId}`));
     if (!row) throw new AppError('not_found', 404, 'err.not_found');
-    const D = COPY_ES.done;
+    const D = COPY.done;
     return renderPage(c, (
       <LayoutBorrower c={c} title={D.title}>
         <h1>{D.title}</h1>
-        <p>{p.reference.grantee(row.lender_id).displayName} · {D.until} {formatDateEs(row.expires_at)}</p>
+        <p>{p.reference.grantee(row.lender_id).displayName} · {D.until} {formatDate(row.expires_at)}</p>
         <p>{D.receipt}: <a href={href(ROUTES.web.receipt, { code })}><strong>{code}</strong></a></p>
         <p>{D.cancelHint}</p>
         <p><a class="button" href={href(ROUTES.web.consent, { id: row.consent_id })}>{D.seeConsents}</a></p>

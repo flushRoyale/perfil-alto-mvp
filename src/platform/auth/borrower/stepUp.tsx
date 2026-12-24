@@ -15,7 +15,7 @@ import type { StepUpAction } from '../../../contracts/vocab.ts';
 import { sha256 } from '../../crypto/hash.ts';
 import { jcs } from '../../crypto/jcs.ts';
 import { sql } from '../../db/sql.ts';
-import { BUTTONS_ES, messageEs } from '../../i18n/es.ts';
+import { BUTTONS, localized, message as messageFor, storedText } from '../../i18n/index.ts';
 import { StatusView, renderPage } from '../../http/views.tsx';
 import { LayoutFor } from '../../ui/layouts.tsx';
 import { v } from '../../validation/index.ts';
@@ -38,6 +38,16 @@ export const STEP_UP_COPY_ES = {
   expired: 'La confirmación venció. Empieza otra vez.',
   back: 'Volver',
 } as const;
+const STEP_UP_COPY = localized(STEP_UP_COPY_ES, {
+  title: 'Confirm it is you',
+  pinLabel: 'Type your 6-digit PIN',
+  otpSent: 'We sent you a code by WhatsApp. Type it here.',
+  otpLabel: '6-digit code',
+  confirm: 'Confirm',
+  resend: 'Send another code',
+  expired: 'The confirmation expired. Start again.',
+  back: 'Back',
+});
 
 interface ChallengeRow {
   id: Uuid; borrower_id: string; session_id: Uuid; device_id: Uuid; action: StepUpAction; action_hash: Buffer; summary_es: string; return_to: string;
@@ -99,40 +109,40 @@ export function createStepUp(d: BorrowerAuthDeps, pin: ReturnType<typeof createP
   }
 
   const page = (c: Context<AppEnv>, row: ChallengeRow, o: { error?: string; status?: number } = {}) => renderPage(c, (
-    <LayoutFor c={c} title={STEP_UP_COPY_ES.title} bare>
-      <h1>{STEP_UP_COPY_ES.title}</h1>
-      <p class="step-up-summary">{row.summary_es}</p>
+    <LayoutFor c={c} title={STEP_UP_COPY.title} bare>
+      <h1>{STEP_UP_COPY.title}</h1>
+      <p class="step-up-summary">{storedText(row.summary_es)}</p>
       {o.error ? <p class="field-error" role="alert">{o.error}</p> : null}
       {row.status === 'pending' ? (
         <form method="post" action={href(ROUTES.web.stepUp, { challengeId: row.id })}>
           <input type="hidden" name="_csrf" value={c.var.csrfToken ?? ''} />
-          <label for="pin">{STEP_UP_COPY_ES.pinLabel}</label>
+          <label for="pin">{STEP_UP_COPY.pinLabel}</label>
           <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength={6} autocomplete="off" required />
-          <button type="submit">{BUTTONS_ES.confirmWithPin}</button>
+          <button type="submit">{BUTTONS.confirmWithPin}</button>
         </form>
       ) : (
         <>
-          <p>{STEP_UP_COPY_ES.otpSent}</p>
+          <p>{STEP_UP_COPY.otpSent}</p>
           <form method="post" action={href(ROUTES.web.stepUp, { challengeId: row.id })}>
             <input type="hidden" name="_csrf" value={c.var.csrfToken ?? ''} />
-            <label for="codigo">{STEP_UP_COPY_ES.otpLabel}</label>
+            <label for="codigo">{STEP_UP_COPY.otpLabel}</label>
             <input id="codigo" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength={6} autocomplete="one-time-code" required />
-            <button type="submit">{STEP_UP_COPY_ES.confirm}</button>
+            <button type="submit">{STEP_UP_COPY.confirm}</button>
           </form>
           <form method="post" action={href(ROUTES.web.stepUp, { challengeId: row.id })}>
             <input type="hidden" name="_csrf" value={c.var.csrfToken ?? ''} />
             <input type="hidden" name="reenviar" value="1" />
-            <button type="submit" class="secondary">{STEP_UP_COPY_ES.resend}</button>
+            <button type="submit" class="secondary">{STEP_UP_COPY.resend}</button>
           </form>
         </>
       )}
-      <p><a href={row.return_to}>{STEP_UP_COPY_ES.back}</a></p>
+      <p><a href={row.return_to}>{STEP_UP_COPY.back}</a></p>
     </LayoutFor>
   ), o.status ?? 200);
 
   const ended = (c: Context<AppEnv>, row: ChallengeRow) => renderPage(c, (
-    <LayoutFor c={c} title={STEP_UP_COPY_ES.expired} bare>
-      <StatusView message={STEP_UP_COPY_ES.expired} homeHref={row.return_to} homeLabel={STEP_UP_COPY_ES.back} />
+    <LayoutFor c={c} title={STEP_UP_COPY.expired} bare>
+      <StatusView message={STEP_UP_COPY.expired} homeHref={row.return_to} homeLabel={STEP_UP_COPY.back} />
     </LayoutFor>
   ), 410);
 
@@ -167,7 +177,7 @@ export function createStepUp(d: BorrowerAuthDeps, pin: ReturnType<typeof createP
         const res = await pin.check(c, { borrowerId: b.borrowerId, pin: body.pin ?? '', deviceHash: devRow?.device_hash ?? null });
         if (!res.ok) {
           await audit(c, row, false, res.reason);
-          if (res.reason === 'wrong_pin') return page(c, row, { error: messageEs('err.auth.pin_invalid'), status: 400 });
+          if (res.reason === 'wrong_pin') return page(c, row, { error: messageFor('err.auth.pin_invalid'), status: 400 });
           throw new AppError(res.reason === 'locked' ? 'auth.locked' : 'auth.requires_recovery', 403, res.reason === 'locked' ? 'err.auth.locked' : 'err.auth.requires_recovery');
         }
         await plane.db.withRole('app_auth', authClaims(c), (tx) => tx.execute(sql`UPDATE step_up_challenges SET status = 'pin_ok', pin_verified_at = ${d.clock.now()}
@@ -180,14 +190,14 @@ export function createStepUp(d: BorrowerAuthDeps, pin: ReturnType<typeof createP
       // pin_ok: resend or verify the OTP
       if (body.reenviar === '1') {
         const sent = await otp.send(c, { purpose: 'step_up', borrowerId: b.borrowerId, stepUpId: row.id });
-        if ('refused' in sent) return page(c, row, { error: messageEs('err.auth.otp_rate_limited'), status: 429 });
+        if ('refused' in sent) return page(c, row, { error: messageFor('err.auth.otp_rate_limited'), status: 429 });
         await plane.db.withRole('app_borrower', b.claims(), (tx) => tx.execute(sql`UPDATE step_up_challenges SET otp_challenge_id = ${sent.challengeId} WHERE id = ${row.id}`));
         return page(c, { ...row, otp_challenge_id: sent.challengeId });
       }
       if (!row.otp_challenge_id) return ended(c, row);
       const vr = await otp.verify(c, row.otp_challenge_id, body.codigo ?? '');
       if (!vr.ok) {
-        if (vr.reason === 'wrong') return page(c, row, { error: messageEs('err.auth.otp_invalid'), status: 400 });
+        if (vr.reason === 'wrong') return page(c, row, { error: messageFor('err.auth.otp_invalid'), status: 400 });
         await plane.db.withRole('app_borrower', b.claims(), (tx) => tx.execute(sql`UPDATE step_up_challenges SET status = 'failed' WHERE id = ${row.id}`));
         await audit(c, row, false, vr.reason);
         return ended(c, row);

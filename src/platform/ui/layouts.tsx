@@ -8,10 +8,10 @@ import { ROUTES } from '../../contracts/routes.ts';
 import type { ModuleKey } from '../../contracts/vocab.ts';
 import { REPO_ROOT } from '../config/load.ts';
 import { staticPath } from '../http/routeBuilder.ts';
-import { BUTTONS_ES, SCAM_FOOTER_ES, SYNTHETIC_BANNER_ES } from '../i18n/es.ts';
+import { BUTTONS, currentLang, langSwitchHref, pick, scamFooter, syntheticBanner } from '../i18n/index.ts';
 import { assetPath } from '../pwa/static.ts';
 import { Csrf } from './components.tsx';
-import { BORROWER_NAV, CONSOLE_NAV, PARTNER_NAV, PUBLIC_NAV, navFor, type NavItem } from './nav.ts';
+import { BORROWER_NAV, CONSOLE_NAV, PARTNER_NAV, PUBLIC_NAV, navFor, navLabel, type NavItem } from './nav.ts';
 
 /** Process-wide UI settings (createPlatform sets them from the config). */
 const ui = { synthetic: true };
@@ -38,8 +38,21 @@ const scriptSrc = (s: ScriptRef): string => (typeof s === 'string' ? (s.startsWi
 function Nav(p: { items: readonly NavItem[]; current: string }) {
   if (p.items.length === 0) return null;
   return (
-    <nav class="nav" aria-label="Menú">
-      <ul>{p.items.map((i) => <li><a href={i.route.path} {...(p.current === i.route.path ? { 'aria-current': 'page' } : {})}>{i.labelEs}</a></li>)}</ul>
+    <nav class="nav" aria-label={pick('Menú', 'Menu')}>
+      <ul>{p.items.map((i) => <li><a href={i.route.path} {...(p.current === i.route.path ? { 'aria-current': 'page' } : {})}>{navLabel(i)}</a></li>)}</ul>
+    </nav>
+  );
+}
+
+/** ES / EN switch (DESIGN §27.7): the current language is plain text, the other one a link that sets the cookie. */
+export function LangSwitch(p: { c: Context<AppEnv> }) {
+  const lang = currentLang();
+  const item = (l: 'es' | 'en', label: string, name: string) => (lang === l
+    ? <strong lang={l} aria-current="true" title={name}>{label}</strong>
+    : <a href={langSwitchHref(p.c, l)} lang={l} hreflang={l} title={name}>{label}</a>);
+  return (
+    <nav class="lang-switch" aria-label="Idioma / Language">
+      {item('es', 'ES', 'Español')}<span aria-hidden="true"> / </span>{item('en', 'EN', 'English')}
     </nav>
   );
 }
@@ -48,7 +61,7 @@ function Logout(p: { c: Context<AppEnv> }) {
   return (
     <form method="post" action={ROUTES.web.logout.path} class="logout">
       <Csrf c={p.c} />
-      <button type="submit" class="link">{BUTTONS_ES.logout}</button>
+      <button type="submit" class="link">{BUTTONS.logout}</button>
     </form>
   );
 }
@@ -58,7 +71,7 @@ export function Document(p: LayoutProps & { appClass: string; header?: Child; fo
   const nonce = p.nonce ?? p.c.var.nonce;
   const scripts = [...(p.web ? ['/static/js/swreg.js'] : []), ...(p.scripts ?? [])];
   return (
-    <html lang="es-BO">
+    <html lang={currentLang() === 'en' ? 'en' : 'es-BO'}>
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -70,13 +83,13 @@ export function Document(p: LayoutProps & { appClass: string; header?: Child; fo
         {p.refreshTo ? <meta http-equiv="refresh" content={`0;url=${p.refreshTo}`} /> : null}
       </head>
       <body class={p.appClass}>
-        <a class="skip" href="#main">Ir al contenido</a>
-        {uiSynthetic() ? <p class="banner-synthetic" role="status">{SYNTHETIC_BANNER_ES}</p> : null}
+        <a class="skip" href="#main">{pick('Ir al contenido', 'Skip to content')}</a>
+        {uiSynthetic() ? <p class="banner-synthetic" role="status">{syntheticBanner()}</p> : null}
         {p.header ?? null}
         <main id="main">{p.children}</main>
         <footer class="footer">
           {p.footer ?? null}
-          <p class="scam-footer">{SCAM_FOOTER_ES}</p>
+          <p class="scam-footer">{scamFooter()}</p>
         </footer>
         {scripts.map((s) => <script src={scriptSrc(s)} nonce={nonce} defer></script>)}
       </body>
@@ -86,9 +99,9 @@ export function Document(p: LayoutProps & { appClass: string; header?: Child; fo
 
 const PublicFooter = () => (
   <ul class="footer-links">
-    <li><a href={ROUTES.web.complaintsPublic.path}>Reclamos y contacto</a></li>
-    <li><a href={ROUTES.web.legalIndex.path}>Textos legales</a></li>
-    <li><a href={ROUTES.web.verify.path}>Verificar una constancia</a></li>
+    <li><a href={ROUTES.web.complaintsPublic.path}>{pick('Reclamos y contacto', 'Complaints and contact')}</a></li>
+    <li><a href={ROUTES.web.legalIndex.path}>{pick('Textos legales', 'Legal texts')}</a></li>
+    <li><a href={ROUTES.web.verify.path}>{pick('Verificar una constancia', 'Verify an income letter')}</a></li>
   </ul>
 );
 
@@ -97,6 +110,7 @@ export function LayoutPublic(p: LayoutProps) {
     <header class="top">
       <a class="brand" href={ROUTES.web.home.path}>Perfil Alto</a>
       {p.bare ? null : <Nav items={PUBLIC_NAV} current={p.c.req.path} />}
+      <LangSwitch c={p.c} />
     </header>
   );
   return <Document {...p} appClass="app-web public" web header={header} footer={<PublicFooter />} />;
@@ -108,6 +122,7 @@ export function LayoutBorrower(p: LayoutProps) {
       <a class="brand" href={ROUTES.web.sHome.path}>Perfil Alto</a>
       {p.bare ? null : <Nav items={BORROWER_NAV} current={p.c.req.path} />}
       {p.c.var.borrower ? <Logout c={p.c} /> : null}
+      <LangSwitch c={p.c} />
     </header>
   );
   return <Document {...p} appClass="app-web borrower" web header={header} footer={<PublicFooter />} />;
@@ -123,9 +138,10 @@ function OrgHeader(p: { c: Context<AppEnv>; items: readonly NavItem[]; home: str
       {u ? (
         <form method="post" action={(p.c.var.appKind === 'console' ? ROUTES.console.logout : ROUTES.partner.logout).path} class="logout">
           <Csrf c={p.c} />
-          <button type="submit" class="link">{BUTTONS_ES.logout}</button>
+          <button type="submit" class="link">{BUTTONS.logout}</button>
         </form>
       ) : null}
+      <LangSwitch c={p.c} />
     </header>
   );
 }

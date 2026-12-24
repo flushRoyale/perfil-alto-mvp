@@ -9,6 +9,7 @@ import { ROUTES } from '../../contracts/routes.ts';
 import type { PlaneName } from '../db/db.ts';
 import type { HttpApp } from '../http/app.ts';
 import { renderPage } from '../http/views.tsx';
+import { localized } from '../i18n/index.ts';
 import { listCheckpoints, publishedCheckpoint } from '../ledger/archive.ts';
 import { LayoutPublic } from '../ui/layouts.tsx';
 import { serveStatic } from './static.ts';
@@ -19,16 +20,21 @@ export const OFFLINE_COPY_ES = {
   body: 'Tus datos están guardados en Perfil Alto, no en este teléfono. Vuelve a intentar cuando tengas señal.',
   retry: 'Reintentar',
 } as const;
+const OFFLINE_COPY = localized(OFFLINE_COPY_ES, {
+  title: 'No connection',
+  body: 'Your data is stored in Perfil Alto, not on this phone. Try again when you have signal.',
+  retry: 'Try again',
+});
 
 export interface LedgerPlane { name: PlaneName; db: Db; kms: Pick<Kms, 'publicJwks'> }
 
 export function registerWebFoundationRoutes(r: RouteBuilder, o: { rootDir: string; ledgerPlanes: () => readonly LedgerPlane[] }): void {
   r.get(ROUTES.web.offline, { guard: 'public' }, async (c) => renderPage(c, (
-    <LayoutPublic c={c} title={OFFLINE_COPY_ES.title} bare>
+    <LayoutPublic c={c} title={OFFLINE_COPY.title} bare>
       <section class="status-page offline">
-        <h1>{OFFLINE_COPY_ES.title}.</h1>
-        <p>{OFFLINE_COPY_ES.body}</p>
-        <p><a class="button" href={ROUTES.web.sHome.path}>{OFFLINE_COPY_ES.retry}</a></p>
+        <h1>{OFFLINE_COPY.title}.</h1>
+        <p>{OFFLINE_COPY.body}</p>
+        <p><a class="button" href={ROUTES.web.sHome.path}>{OFFLINE_COPY.retry}</a></p>
       </section>
     </LayoutPublic>)));
 

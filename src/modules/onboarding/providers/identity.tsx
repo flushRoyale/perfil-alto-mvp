@@ -2,7 +2,7 @@
 // Runs inside the lender's transaction (consent_id + access_event_id claims set by the caller, E6).
 import type { ScopedDataProvider, ScopedSection } from '../../../contracts/module.ts';
 import { DateTime, TierBadge } from '../../../platform/ui/index.ts';
-import { COPY_ES } from '../copy.es.ts';
+import { COPY } from '../copy.ts';
 import type { CiValue } from '../services/identity.ts';
 
 interface ValueObject<T> { value: T; tier: 'verified'; evidence: null; source: 'kyc_vendor'; verified_at: string; flags: string[] }
@@ -28,11 +28,11 @@ export const identityProvider: ScopedDataProvider = {
     const at = new Date(j.full_name.verified_at);
     return (
       <section class="card section-identity">
-        <h2>{COPY_ES.portal.identityTitle}</h2>
+        <h2>{COPY.portal.identityTitle}</h2>
         <dl class="kv">
-          <dt>{COPY_ES.portal.fullName}</dt><dd>{j.full_name.value} <TierBadge tier="verified" at={at} /></dd>
-          <dt>{COPY_ES.portal.ci}</dt><dd>{ci} <TierBadge tier="verified" at={at} /></dd>
-          <dt>{COPY_ES.portal.verifiedAt}</dt><dd><DateTime at={at} /></dd>
+          <dt>{COPY.portal.fullName}</dt><dd>{j.full_name.value} <TierBadge tier="verified" at={at} /></dd>
+          <dt>{COPY.portal.ci}</dt><dd>{ci} <TierBadge tier="verified" at={at} /></dd>
+          <dt>{COPY.portal.verifiedAt}</dt><dd><DateTime at={at} /></dd>
         </dl>
       </section>
     );

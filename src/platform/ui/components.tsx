@@ -7,7 +7,7 @@ import type { AppEnv } from '../../contracts/http.ts';
 import type { Evidence, IconName, ModuleKey, ScopeTier } from '../../contracts/vocab.ts';
 import { REPO_ROOT } from '../config/load.ts';
 import { staticPath } from '../http/routeBuilder.ts';
-import { BUTTONS_ES, ERROR_CODE_LABEL_ES, formatDateEs, formatDateTimeEs, formatMoneyEs, formatTimeEs, tierLabelEs } from '../i18n/es.ts';
+import { BUTTONS, errorCodeLabel, formatDate, formatDateTime, formatMoney, formatTime, pick, tierLabel } from '../i18n/index.ts';
 import { assetPath } from '../pwa/static.ts';
 import { maskValue, type MaskKind } from './mask.ts';
 import { Sprite } from './Sprite.tsx';
@@ -19,10 +19,10 @@ const TIER_MARK: Readonly<Record<string, string>> = {
 /** "✓ Verificado · 01/10/2026" - on every value in the borrower app, the portal and the API pages (§2.3, §10.4). */
 export function TierBadge(p: { tier: ScopeTier; evidence?: Evidence | null; at?: Date | null; source?: string }) {
   const key = p.tier === 'self_reported' && p.evidence === 'document_attached' ? 'self_reported_doc' : p.tier;
-  const label = tierLabelEs(p.tier, p.evidence ?? null);
+  const label = tierLabel(p.tier, p.evidence ?? null);
   return (
     <span class={`tier tier-${key.replace(/_/g, '-')}`}>
-      <span aria-hidden="true">{TIER_MARK[key] ?? '•'}</span> {label}{p.source ? ` · ${p.source}` : ''}{p.at ? ` · ${formatDateEs(p.at)}` : ''}
+      <span aria-hidden="true">{TIER_MARK[key] ?? '•'}</span> {label}{p.source ? ` · ${p.source}` : ''}{p.at ? ` · ${formatDate(p.at)}` : ''}
     </span>
   );
 }
@@ -37,7 +37,7 @@ export function AudioButton(p: { text: string; audioSrc?: string | null; label?:
   return (
     <button type="button" class="speak js-only" hidden data-speak={p.text} {...(p.audioSrc ? { 'data-audio': p.audioSrc } : {})}
       {...(p.field ? { 'data-field': p.field } : {})}>
-      {p.label ?? BUTTONS_ES.listen}
+      {p.label ?? BUTTONS.listen}
     </button>
   );
 }
@@ -54,15 +54,16 @@ export function Script(p: { c: Context<AppEnv>; src: string; module?: ModuleKey 
 }
 
 export function Money(p: { centavos: number; class?: string }) {
-  return <span class={p.class ?? 'money'}>{formatMoneyEs(p.centavos)}</span>;
+  return <span class={p.class ?? 'money'}>{formatMoney(p.centavos)}</span>;
 }
 
 export function DateTime(p: { at: Date; mode?: 'date' | 'time' | 'datetime' }) {
-  const text = p.mode === 'time' ? formatTimeEs(p.at) : p.mode === 'datetime' ? formatDateTimeEs(p.at) : formatDateEs(p.at);
+  const text = p.mode === 'time' ? formatTime(p.at) : p.mode === 'datetime' ? formatDateTime(p.at) : formatDate(p.at);
   return <time datetime={p.at.toISOString()}>{text}</time>;
 }
 
 export const PIN_HINT_ES = 'Tapa la pantalla al escribirlo.';
+const pinHint = (): string => pick(PIN_HINT_ES, 'Cover the screen while you type it.');
 
 /** 6-digit PIN input (numeric keyboard, never autofilled). */
 export function PinPad(p: { name?: string; label: string; error?: string | null; hint?: string; autofocus?: boolean }) {
@@ -74,7 +75,7 @@ export function PinPad(p: { name?: string; label: string; error?: string | null;
       <label for={name}>{p.label}</label>
       <input id={name} name={name} type="password" inputmode="numeric" pattern="[0-9]{6}" minlength={6} maxlength={6} autocomplete="off" required
         aria-describedby={p.error ? `${hint} ${err}` : hint} {...(p.autofocus ? { autofocus: true } : {})} />
-      <p class="hint" id={hint}>{p.hint ?? PIN_HINT_ES}</p>
+      <p class="hint" id={hint}>{p.hint ?? pinHint()}</p>
       {p.error ? <p class="error" id={err} role="alert">{p.error}</p> : null}
     </div>
   );
@@ -82,7 +83,7 @@ export function PinPad(p: { name?: string; label: string; error?: string | null;
 
 /** "Paso 2 de 5" (resumable multi-step flows). */
 export function Stepper(p: { current: number; total: number; label?: string }) {
-  const label = p.label ?? `Paso ${p.current} de ${p.total}`;
+  const label = p.label ?? pick(`Paso ${p.current} de ${p.total}`, `Step ${p.current} of ${p.total}`);
   return (
     <div class="stepper">
       <progress value={p.current} max={p.total} aria-label={label}>{label}</progress>
@@ -96,7 +97,7 @@ export function Card(p: { title: string; icon?: IconName; href?: string; action?
     <section class={p.class ? `card ${p.class}` : 'card'}>
       <h2>{p.icon ? <Sprite name={p.icon} /> : null}{p.title}</h2>
       {p.children}
-      {p.href ? <p><a class="button" href={p.href}>{p.action ?? BUTTONS_ES.continue}</a></p> : null}
+      {p.href ? <p><a class="button" href={p.href}>{p.action ?? BUTTONS.continue}</a></p> : null}
     </section>
   );
 }
@@ -128,7 +129,7 @@ export function StatusPage(p: { title: string; message?: string; actionHref?: st
       <h1>{p.icon ? <Sprite name={p.icon} /> : null}{p.title}</h1>
       {p.message ? <p>{p.message}</p> : null}
       {p.children}
-      {p.actionHref ? <p><a class="button" href={p.actionHref}>{p.actionLabel ?? BUTTONS_ES.home}</a></p> : null}
+      {p.actionHref ? <p><a class="button" href={p.actionHref}>{p.actionLabel ?? BUTTONS.home}</a></p> : null}
     </section>
   );
 }
@@ -138,8 +139,8 @@ export function ErrorPage(p: { message: string; requestId?: string; homeHref?: s
   return (
     <section class="status-page error-page">
       <h1>{p.message}</h1>
-      {p.requestId ? <p class="request-code">{ERROR_CODE_LABEL_ES} {p.requestId}</p> : null}
-      {p.homeHref ? <p><a class="button" href={p.homeHref}>{p.homeLabel ?? 'Volver al inicio'}</a></p> : null}
+      {p.requestId ? <p class="request-code">{errorCodeLabel()} {p.requestId}</p> : null}
+      {p.homeHref ? <p><a class="button" href={p.homeHref}>{p.homeLabel ?? pick('Volver al inicio', 'Back to home')}</a></p> : null}
     </section>
   );
 }

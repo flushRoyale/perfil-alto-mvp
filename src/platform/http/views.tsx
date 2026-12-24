@@ -5,7 +5,7 @@
 import type { Context } from 'hono';
 import type { Child } from 'hono/jsx';
 import type { AppEnv } from '../../contracts/http.ts';
-import { ERROR_CODE_LABEL_ES, SCAM_FOOTER_ES, SYNTHETIC_BANNER_ES } from '../i18n/es.ts';
+import { currentLang, errorCodeLabel, pick, scamFooter, syntheticBanner } from '../i18n/index.ts';
 import { REPO_ROOT } from '../config/load.ts';
 import { assetPath } from '../pwa/static.ts';
 
@@ -21,7 +21,7 @@ export interface PageProps {
 
 export function FoundationPage(p: PageProps) {
   return (
-    <html lang="es-BO">
+    <html lang={currentLang() === 'en' ? 'en' : 'es-BO'}>
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -31,10 +31,10 @@ export function FoundationPage(p: PageProps) {
         <link rel="icon" href={assetPath(REPO_ROOT, 'icons/icon.svg')} type="image/svg+xml" />
       </head>
       <body class="app-generic">
-        {p.synthetic ? <p class="banner-synthetic" role="status">{SYNTHETIC_BANNER_ES}</p> : null}
+        {p.synthetic ? <p class="banner-synthetic" role="status">{syntheticBanner()}</p> : null}
         <header class="top"><span class="brand">Perfil Alto</span></header>
         <main id="main">{p.children}</main>
-        <footer class="footer"><p class="scam-footer">{SCAM_FOOTER_ES}</p></footer>
+        <footer class="footer"><p class="scam-footer">{scamFooter()}</p></footer>
         {(p.scripts ?? []).map((src) => <script src={src.startsWith('/static/') ? assetPath(REPO_ROOT, src.slice('/static/'.length)) : src} nonce={p.nonce} defer></script>)}
       </body>
     </html>
@@ -45,8 +45,8 @@ export function StatusView(p: { message: string; requestId?: string; homeHref?: 
   return (
     <section class="status-page">
       <h1>{p.message}</h1>
-      {p.requestId ? <p class="request-code">{ERROR_CODE_LABEL_ES} {p.requestId}</p> : null}
-      {p.homeHref ? <p><a class="button" href={p.homeHref}>{p.homeLabel ?? 'Volver al inicio'}</a></p> : null}
+      {p.requestId ? <p class="request-code">{errorCodeLabel()} {p.requestId}</p> : null}
+      {p.homeHref ? <p><a class="button" href={p.homeHref}>{p.homeLabel ?? pick('Volver al inicio', 'Back to home')}</a></p> : null}
     </section>
   );
 }

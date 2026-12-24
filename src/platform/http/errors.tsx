@@ -7,7 +7,7 @@ import { HTTPException } from 'hono/http-exception';
 import { AppError, IntegrityError, PROBLEM_STATUS, ProblemError, type ProblemCode } from '../../contracts/errors.ts';
 import type { AppEnv, AppKind } from '../../contracts/http.ts';
 import type { AlertService, Logger } from '../../contracts/platform.ts';
-import { messageEs, STATUS_PAGE_ES } from '../i18n/es.ts';
+import { message as messageFor, STATUS_PAGE } from '../i18n/index.ts';
 import { ValidationError } from '../validation/index.ts';
 import { RateLimitedError } from '../security/rateLimit.ts';
 import { scratch } from './context.ts';
@@ -125,7 +125,7 @@ export function createErrorHandler(o: ErrorHandlerOptions): (err: Error, c: Cont
       if (fresh) q.set('reauth', '1');
       if (nextOk) q.set('next', c.req.path);
       const qs = q.toString();
-      if (wantsJson(c)) return c.json({ error: k.code, message: messageEs(k.messageKey), request_id: requestId }, 401);
+      if (wantsJson(c)) return c.json({ error: k.code, message: messageFor(k.messageKey), request_id: requestId }, 401);
       return c.redirect(`${o.loginPath}${qs ? `?${qs}` : ''}`, c.req.method === 'GET' ? 302 : 303);
     }
 
@@ -133,14 +133,14 @@ export function createErrorHandler(o: ErrorHandlerOptions): (err: Error, c: Cont
     let status = k.status;
     let message: string;
     const ownMessage = status === 403 && (k.code === 'csrf.invalid' || k.code.startsWith('consent.') || k.code.startsWith('auth.') || k.code.startsWith('stepup.'));
-    if ((status === 403 || status === 404) && !ownMessage) { status = 404; message = STATUS_PAGE_ES[404]; }
-    else if (status >= 500) { status = 500; message = STATUS_PAGE_ES[500]; }
-    else if (status === 400 || status === 405 || status === 414 || status === 431) message = k.code === 'validation.failed' ? STATUS_PAGE_ES[400] : messageEs(k.messageKey);
-    else if (status === 409) message = STATUS_PAGE_ES[409];
-    else if (status === 413) message = STATUS_PAGE_ES[413];
-    else if (status === 429) message = STATUS_PAGE_ES[429];
-    else message = messageEs(k.messageKey);
-    if (err instanceof ValidationError) message = STATUS_PAGE_ES[400];
+    if ((status === 403 || status === 404) && !ownMessage) { status = 404; message = STATUS_PAGE[404]; }
+    else if (status >= 500) { status = 500; message = STATUS_PAGE[500]; }
+    else if (status === 400 || status === 405 || status === 414 || status === 431) message = k.code === 'validation.failed' ? STATUS_PAGE[400] : messageFor(k.messageKey);
+    else if (status === 409) message = STATUS_PAGE[409];
+    else if (status === 413) message = STATUS_PAGE[413];
+    else if (status === 429) message = STATUS_PAGE[429];
+    else message = messageFor(k.messageKey);
+    if (err instanceof ValidationError) message = STATUS_PAGE[400];
 
     if (wantsJson(c)) {
       const res = c.json({ error: status === 404 ? 'not_found' : k.code, message, request_id: requestId }, status as 400);

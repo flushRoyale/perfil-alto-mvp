@@ -11,13 +11,10 @@
 ## Waiting for the owner
 1. ~~PR #12~~ merged 2026-12-24 (owner approved): `npm run check` passes fully on `main`. Still to do after
    2026-12-29 / 2027-01-05: upgrade hono / @hono/node-server (moderate advisories; fixes too new for the two-week rule).
-2. **Visibility.** The owner chose to keep the repo private for now (2026-12-24). Before going public:
-   - the 10 merge commits made with `gh pr merge` (PRs #1–#10) carry the owner's university e-mail as author; later
-     merges use the GitHub noreply address. Options: accept, or rewrite those commits (force-push, owner's call), and
-     turn on GitHub "Keep my email addresses private";
-   - the pilot lender is now the fictional "Banco A" (renamed 2026-12-24); commits before the rename still mention the
-     real bank's name in their diffs (only a history rewrite would remove that).
-   - Manual scan done: no keys (secrets scan OK), only synthetic names, phones (+59170000xxx) and `.example` e-mails.
+2. ~~Visibility~~ decided 2026-12-25: the owner chose a new repo. A history-clean copy (author e-mails rewritten to the
+   GitHub noreply address, the old bank name removed from every commit and image, tree identical to `main`) is the
+   **public** repo `flushRoyale/perfil-alto-mvp`, linked from the GitHub profile. This repo stays private. Before each
+   sync: `npm run check` and the manual scan (synthetic names, phones +59170000xxx, `.example` e-mails, no keys).
 
 ## How to run the demo
 ```sh

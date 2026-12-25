@@ -27,7 +27,7 @@ The owner was a microfinance credit officer (vehicle loans in La Paz). Phase B c
 - Update `docs/DESIGN.md` / `docs/workplan.json` with the pivot before building, and propose effort estimates first.
 
 ## Rules
-- **Visibility:** the repo stays private. Making it public is the owner's decision: ask for an explicit yes first. Before asking, run `npm run check` (includes the secrets scan) and a manual scan for personal data and keys in tracked files.
+- **Visibility:** this working repo (`perfil-alto`) stays private. The public showcase is `flushRoyale/perfil-alto-mvp` (see the status log). Making it public is the owner's decision: ask for an explicit yes first. Before asking, run `npm run check` (includes the secrets scan) and a manual scan for personal data and keys in tracked files.
 - `var/`, `node_modules/`, `.tools/` stay git-ignored and local (vault, certs, data).
 - Commits: plain messages in English. **Never add Co-Authored-By, "Generated with Claude" or any AI attribution line.**
 - Push only to `origin` (`flushRoyale/perfil-alto`). Don't create other repos, deploy, or contact any bank, ASFI or anyone else.
@@ -37,3 +37,4 @@ The owner was a microfinance credit officer (vehicle loans in La Paz). Phase B c
 ## Status log
 - 2026-12-23: CLAUDE.md added; new session opened to scope and finish Phase B.
 - 2026-12-24: Phase B MVP (banking pivot) built and merged (PRs #1–#11, #13): consent, underwriting dashboard, PDF credit memo, portfolio view, README. Waiting for the owner: PR #12 (dependency security update) and the visibility decision. See docs/progress/next-session.md.
+- 2026-12-25: ES / EN display mode (#21) and English screenshots with a Spanish README (#22). With the owner's yes, a history-clean copy (no university e-mail, no old bank name) was pushed to `flushRoyale/perfil-alto-mvp` and made **public**; the GitHub profile links to it. `perfil-alto` stays private: sync new work to perfil-alto-mvp by cherry-picking its commits onto the clean history (check the tree matches, scan, plain push).

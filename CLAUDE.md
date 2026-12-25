@@ -30,7 +30,7 @@ The owner was a microfinance credit officer (vehicle loans in La Paz). Phase B c
 - **Visibility:** this working repo (`perfil-alto`) stays private. The public showcase is `flushRoyale/perfil-alto-mvp` (see the status log). Making it public is the owner's decision: ask for an explicit yes first. Before asking, run `npm run check` (includes the secrets scan) and a manual scan for personal data and keys in tracked files.
 - `var/`, `node_modules/`, `.tools/` stay git-ignored and local (vault, certs, data).
 - Commits: plain messages in English. **Never add Co-Authored-By, "Generated with Claude" or any AI attribution line.**
-- Push only to `origin` (`flushRoyale/perfil-alto`). Don't create other repos, deploy, or contact any bank, ASFI or anyone else.
+- Push only to `origin` (`flushRoyale/perfil-alto`) and, for the public copy, `flushRoyale/perfil-alto-mvp`. Don't create other repos, deploy a running server, or contact any bank, ASFI or anyone else. The owner approved (2026-12-25) a static demo site on GitHub Pages built with `npm run site` (branch `gh-pages` of perfil-alto-mvp).
 - Regulatory and legal points in the spec are marked "pending counsel": don't present them as settled.
 - Report outcomes faithfully: failing tests are reported with their output.
 

@@ -74,6 +74,14 @@ export class TestBrowser {
   }
 
   get(path: string, headers?: Record<string, string>): Promise<BrowserResponse> { return this.request('GET', path, headers ? { headers } : {}); }
+  /** GET a binary response (PDF, images) with this browser's cookies; cookies set by the response are ignored. */
+  async bytes(path: string): Promise<{ status: number; body: Buffer; contentType: string | null }> {
+    const url = new URL(path, this.o.origin);
+    const cookie = this.cookieHeader();
+    const res = await this.app.request(url.toString(), { method: 'GET', headers: { 'user-agent': this.userAgent, host: url.host, ...(cookie ? { cookie } : {}) } },
+      socketEnv({ remoteAddress: this.o.remoteAddress ?? '127.0.0.1' }));
+    return { status: res.status, body: Buffer.from(await res.arrayBuffer()), contentType: res.headers.get('content-type') };
+  }
   post(path: string, form: Record<string, string> = {}, o: { headers?: Record<string, string>; csrf?: boolean } = {}): Promise<BrowserResponse> {
     return this.request('POST', path, { form, ...o });
   }

@@ -27,6 +27,7 @@
     "backup:snapshot": "tsx tools/backup.ts snapshot",
     "backup:restore-test": "tsx tools/backup.ts restore-test",
     "docs:inventory": "tsx tools/docs-inventory.ts",
+    "site": "tsx tools/static-site.ts",
     "alerts:drill": "tsx tools/alerts-drill.ts",
     "release": "tsx tools/release-manifest.ts",
     "db:gen-policies": "tsx src/platform/db/genPolicies.ts",

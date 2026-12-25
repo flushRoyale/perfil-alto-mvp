@@ -1,6 +1,6 @@
 # Perfil Alto: evaluación de crédito con permiso del cliente, para comerciantes (MVP)
 
-**English:** [README.md](README.md)
+**English:** [README.md](README.md) · **Demostración en línea:** [flushroyale.github.io/perfil-alto-mvp](https://flushroyale.github.io/perfil-alto-mvp/) (copia estática de las páginas reales, en español e inglés)
 
 > **Solo datos sintéticos. No es un producto lanzado.** Un MVP que muestra cómo una entidad financiera podría evaluar a
 > comerciantes informales de El Alto, Bolivia, con los datos que el comerciante decide compartir. Cada acceso queda

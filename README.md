@@ -1,6 +1,6 @@
 # Perfil Alto: consent-based credit underwriting for micro-merchants (MVP)
 
-**Español:** [README.es.md](README.es.md)
+**Español:** [README.es.md](README.es.md) · **Online demo:** [flushroyale.github.io/perfil-alto-mvp](https://flushroyale.github.io/perfil-alto-mvp/) (a clickable static snapshot of the real pages, in English and Spanish)
 
 > **Synthetic data only. Not a launched product.** An MVP built to show how a lender could underwrite informal
 > micro-merchants in El Alto, Bolivia, from data the merchant chooses to share, with every access logged and shown back
@@ -206,6 +206,7 @@ npm run dev       # every listener + the scheduler (tsx watch); Ctrl-C stops it 
 | `npm run release [-- --built-by <email>]` | release manifest (file hashes, SBOM, signature) checked by the pilot boot |
 | `npm run docs:inventory` | regenerates `docs/privacy/data-inventory.md` from the migrations |
 | `npm run seed [-- --reset]` | re-seeds the platform personas (setup runs it) |
+| `npm run site [-- <outDir>]` | builds the static demo site (default `var/site`): runs the story in memory in English and Spanish and saves each page as static HTML, plus the memo PDF; published on GitHub Pages |
 
 ## Test
 

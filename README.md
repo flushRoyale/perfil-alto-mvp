@@ -1,4 +1,6 @@
-# Perfil Alto: consent-based credit underwriting for micro-merchants (MVP)
+# Perfil Credit Bolivia: consent-based credit underwriting for micro-merchants (MVP)
+
+*The app's screens use the working name **Perfil Alto**.*
 
 **Español:** [README.es.md](README.es.md) · **Online demo:** [flushroyale.github.io/perfil-alto-mvp](https://flushroyale.github.io/perfil-alto-mvp/) (a clickable static snapshot of the real pages, in English and Spanish)
 

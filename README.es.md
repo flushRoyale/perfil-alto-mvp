@@ -1,4 +1,6 @@
-# Perfil Alto: evaluación de crédito con permiso del cliente, para comerciantes (MVP)
+# Perfil Credit Bolivia: evaluación de crédito con permiso del cliente, para comerciantes (MVP)
+
+*Las pantallas de la app usan el nombre de trabajo **Perfil Alto**.*
 
 **English:** [README.md](README.md) · **Demostración en línea:** [flushroyale.github.io/perfil-alto-mvp](https://flushroyale.github.io/perfil-alto-mvp/) (copia estática de las páginas reales, en español e inglés)
 

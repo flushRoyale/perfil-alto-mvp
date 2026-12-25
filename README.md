@@ -1,5 +1,7 @@
 # Perfil Alto: consent-based credit underwriting for micro-merchants (MVP)
 
+**Español:** [README.es.md](README.es.md)
+
 > **Synthetic data only. Not a launched product.** An MVP built to show how a lender could underwrite informal
 > micro-merchants in El Alto, Bolivia, from data the merchant chooses to share, with every access logged and shown back
 > to them. Regulatory points are **pending counsel**.
@@ -30,7 +32,7 @@ credit memo its committee can read.
    (CV), seasonality, a sales −20% stress test, collateral coverage and payment history**, each checked against the
    lender's policy thresholds. It ends with a recommendation and a suggested reason code; the decision stays with the
    credit committee.
-4. **PDF credit memo** ("Descargar informe de crédito"): five pages in English covering the summary and recommendation,
+4. **PDF credit memo** ("Download credit memo"): five pages in English covering the summary and recommendation,
    **the 5 Cs**, the financial spread with every assumption written out, ratios against policy with terms, stress test and
    collateral, and a final page with **the consent record and the access log** of the application.
 5. **Access log.** Juana sees each view and the memo download in "Quién vio mis datos" ("Who saw my data"), in near real time.
@@ -94,7 +96,8 @@ other lenders. Savings are never shared at all. (Pending counsel: ASFI framing.)
 ## Run the demo (≈ 5 minutes)
 
 The interface is **Spanish by default** (the real market) with an **ES / EN switch** in the header of every page; a
-browser set to English opens in English. Labels below are given as *Spanish / English*. The WhatsApp texts and the
+browser set to English opens in English. The screenshots above are the English mode; the Spanish ones are in
+[README.es.md](README.es.md). Labels below are given as *Spanish / English*. The WhatsApp texts and the
 consent legal text stay in Spanish; the credit memo is always English.
 
 macOS or Linux with **Node 24 and npm 11** (`.nvmrc`; e.g. `nvm install`). No Docker and no Postgres to install: PGlite

@@ -181,6 +181,8 @@ tr.ratio-fail td:first-child { font-weight: 600; }
 .scopes .scope { padding: .35rem 0; border-bottom: 1px solid var(--line); }
 .scopes .scope p, .scopes .scope label { margin: 0; }
 .scopes .unavailable { margin: .35rem 0 0; }
+.scopes .scope label:has(> input[type="checkbox"]) { display: block; padding: .5rem 0 .5rem 2.25rem; text-indent: -2.25rem; line-height: 1.6; }
+.scopes .scope .tier, .scopes .scope small { white-space: nowrap; text-indent: 0; }
 
 /* section cards in the portal */
 .sections .card h2 { font-size: 1.15rem; }
